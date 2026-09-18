@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<!DOCTYPE cross-domain-policy SYSTEM "http://www.flensed.com/cross-domain-policy.dtd">
+<cross-domain-policy>
+	<site-control permitted-cross-domain-policies="all"/>
+
+	<allow-http-request-headers-from domain="*" headers="*" />
+	<allow-access-from domain="*"/>
+	<allow-cookies-from domain="*"/>
+
+</cross-domain-policy>

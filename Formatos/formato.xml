@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<BCPFORMAT xmlns="http://schemas.microsoft.com/sqlserver/2004/bulkload/format" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<RECORD>
+  <FIELD ID="1" xsi:type="CharFixed" LENGTH="23"/>
+  <FIELD ID="2" xsi:type="CharFixed" LENGTH="20"/>
+  <FIELD ID="3" xsi:type="CharFixed" LENGTH="20"/>
+  <FIELD ID="4" xsi:type="CharFixed" LENGTH="20"/>
+  <FIELD ID="5" xsi:type="CharFixed" LENGTH="20"/>
+  <FIELD ID="6" xsi:type="CharFixed" LENGTH="40"/>
+  <FIELD ID="7" xsi:type="CharFixed" LENGTH="7"/>
+  <FIELD ID="8" xsi:type="CharFixed" LENGTH="2"/>
+  <FIELD ID="9" xsi:type="CharFixed" LENGTH="2"/>
+  <FIELD ID="10" xsi:type="CharFixed" LENGTH="8"/>
+  <FIELD ID="11" xsi:type="CharFixed" LENGTH="8"/>
+  <FIELD ID="12" xsi:type="CharFixed" LENGTH="8"/>
+  <FIELD ID="13" xsi:type="CharFixed" LENGTH="2"/>
+  <FIELD ID="14" xsi:type="CharFixed" LENGTH="1"/>
+  <FIELD ID="15" xsi:type="CharFixed" LENGTH="2"/>
+  <FIELD ID="16" xsi:type="CharFixed" LENGTH="3"/>
+  <FIELD ID="17" xsi:type="CharFixed" LENGTH="49"/>
+</RECORD>
+<ROW>
+  <COLUMN SOURCE="1" NAME="c1" xsi:type="SQLCHAR" LENGTH="50"/>
+  <COLUMN SOURCE="2" NAME="c2" xsi:type="SQLCHAR" LENGTH="50"/>
+  <COLUMN SOURCE="3" NAME="c3" xsi:type="SQLCHAR" LENGTH="50"/>
+  <COLUMN SOURCE="4" NAME="c4" xsi:type="SQLCHAR" LENGTH="50"/>
+  <COLUMN SOURCE="5" NAME="c5" xsi:type="SQLCHAR" LENGTH="50"/>
+  <COLUMN SOURCE="6" NAME="c6" xsi:type="SQLCHAR" LENGTH="50"/>
+  <COLUMN SOURCE="7" NAME="c7" xsi:type="SQLCHAR" LENGTH="50"/>
+  <COLUMN SOURCE="8" NAME="c8" xsi:type="SQLCHAR" LENGTH="50"/>
+  <COLUMN SOURCE="9" NAME="c9" xsi:type="SQLCHAR" LENGTH="50"/>
+  <COLUMN SOURCE="10" NAME="c10" xsi:type="SQLCHAR" LENGTH="50"/>
+  <COLUMN SOURCE="11" NAME="c11" xsi:type="SQLCHAR" LENGTH="50"/>
+  <COLUMN SOURCE="12" NAME="c12" xsi:type="SQLCHAR" LENGTH="50"/>
+  <COLUMN SOURCE="13" NAME="c13" xsi:type="SQLCHAR" LENGTH="50"/>
+  <COLUMN SOURCE="14" NAME="c14" xsi:type="SQLCHAR" LENGTH="50"/>
+  <COLUMN SOURCE="15" NAME="c15" xsi:type="SQLCHAR" LENGTH="50"/>
+  <COLUMN SOURCE="16" NAME="c16" xsi:type="SQLCHAR" LENGTH="50"/>
+  <COLUMN SOURCE="17" NAME="c17" xsi:type="SQLCHAR" LENGTH="50"/>
+</ROW>
+</BCPFORMAT>
