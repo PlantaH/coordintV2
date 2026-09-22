@@ -34,16 +34,16 @@ Sub Application_OnStart
 	Application("Sender") = ""
 	
 	 
-	Application("Dominio") = "http://148.113.197.232/coordint/"
-	Application("pathImagenes") = "http://148.113.197.232/coordint/"  
-	Application("global_host") = "http://148.113.197.232"  
+	Application("Dominio") = "https://coordint.hql.com.ar/"
+	Application("pathImagenes") = "https://coordint.hql.com.ar/"  
+	Application("global_host") = "https://148.113.197.232"  
 	Application("MapPath") = Server.MapPath(".")  
 	 
-	Application("URL_BASE") = "http://148.113.197.232/coordint/"
+	Application("URL_BASE") = "https://coordint.hql.com.ar/"
 	Application("SITE_NAME") = "CoordInt" 
 	 
 	
-	Application("Dominio_Mail") = "http://148.113.197.232/coordint/"
+	Application("Dominio_Mail") = https://coordint.hql.com.ar/"
 	 
 	
 	

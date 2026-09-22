@@ -119,7 +119,7 @@ Do While Not RS.EOF
 		if rs("estadoID")  = 2 then difRet = "<button type=submit class=btn btn-info>Retirado</button>" 
 	end if
 	
-	str_Data = str_Data & "[" & rs("ID") & ",'" & rs("codSeg_empresar")&"-<br><strong>" & rs("guia") & "<br><font color=red>" & rs("tipoEnvio") & "</font></strong>','"   & sucursal & "','" & rs("fechaCarga") & "','" & r_direccion &  "','" & rs("d_nombre") & "','" & r_asignado & "','" & rs("estado") & " <b>" & rs("motivoNo") & "</b>','" & rs("fechaEntrega") & "','" & difRet & "','" & rs("cierre") & "','Borrar','" & rs("repetidas") & "','repetidas']"
+	str_Data = str_Data & "[" & rs("ID") & ",'"   & rs("guia")   & "','"   & sucursal & "','" & rs("fechaCarga") & "','" & ucase(r_direccion) &  "','" & ucase(rs("d_nombre")) & "','" & r_asignado & "','" & rs("estado") & " <b>" & rs("motivoNo") & "</b>','" & rs("fechaEntrega") & "','" & difRet & "','" & rs("cierre") & "','Borrar','" & rs("repetidas") & "','repetidas']"
 		
 	RS.MoveNext
 	if Not RS.EOF then str_Data = str_Data & ", "			

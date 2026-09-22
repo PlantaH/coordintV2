@@ -1,7 +1,6 @@
       <style>
 	  a:hover {
-  background-color: gold;
-}
+		background-color: gold;
 	  </style>
 	  <!-- Left side column. contains the logo and sidebar -->
       <aside class="main-sidebar ">
@@ -9,17 +8,17 @@
         <section class="sidebar">
 
           <!-- Sidebar user panel -->
-          <div class="user-panel">
+          <div class="user-panel" style="background-color:red">
           
             <div class="info">
-              <p><%=session("Cliente_Nombre")%></p>
+              <p style="color:blue !important"></p>
             </div>
           </div>
 
           <ul class="sidebar-menu user-menu">
             <li class="treeview<%if pageGroup = "micuenta"  then%> active<%end if%>">
               <a href="#" class="user-data">
-                <span>Mi cuenta</span> <i class="fa fa-sort-desc pull-right"></i>
+                <span>Mis datos</span> <i class="fa fa-sort-desc pull-right"></i>
               </a>
 			  
 			  <%if session("Cliente_Codigo_Empresa")="TECO" then%>

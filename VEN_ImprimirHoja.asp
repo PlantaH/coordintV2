@@ -4,7 +4,7 @@
 <%
 usuarioID =   request("usuarioID")
 fecha =  request("fecha")
-barras =  request("barras")
+barras = "CB"' request("barras")
 
 set rs = conn.execute("select * from Lista_Envios_Ruta_Detalle where    usuarioID=" & usuarioID & " and FechaFiltro=" & fecha & " order by d_nombre")
 
@@ -37,14 +37,14 @@ CantidadPiezas = rC("vCantidadPiezas")
                 <tr>
                      
                     <td>
-                        <h2 style="<%=css_h2%>">HOJA DE RUTA <span style="<%=css_h2_span%>">Nro:<!--<%'=rs("FechaFiltro")%>/--><%=rs("usuarioID")%></span></h2>
+                        <h2 style="<%=css_h2%>">COORDINT <span style="<%=css_h2_span%>">Hoja - <!--<%'=rs("FechaFiltro")%>/--><%=rs("usuarioID")%></span></h2>
                     </td>
                     <td style="<%=cssbs_col__3%>">
                         <div style="<%=cssbs_text__right%>">
                             <div style="<%=css_div_iddoc%>">
-                                <div style="<%=css_div_iddoc_text%>">Ruta: <strong><%=rs("entrega")%></strong></div>
-                                <div style="<%=css_div_iddoc_text%>">Fecha: <strong><%=ArmarFecha(fecha)%></strong></div>
-								<div style="<%=css_div_iddoc_text%>">Piezas: <strong><%=CantidadPiezas%></strong></div>
+                                <div style="<%=css_div_iddoc_text%>"><strong><%=ArmarFecha(fecha)%></strong> 
+								 - <strong><%=rs("entrega")%></strong> 
+                                 - Piezas: <strong><%=CantidadPiezas%></strong></div>
                             </div>
                         </div>
                     </td>
@@ -61,33 +61,33 @@ CantidadPiezas = rC("vCantidadPiezas")
 					<td>
 						<table style="<%=css_table%>">
 							<tr style="background-color:#f2f2f2">
-								<td style="<%=css_td_col_ref_title%>"  width="10%"> 
-									<span style="<%=css_td_col_ref_title_text%>">Orden/Pieza</span>
+								<td style="<%=css_td_col_ref_title%>  text-align:center;"  width="10%"> 
+									<span style="<%=css_td_col_ref_title_text%>">Guia</span>
 								</td>
-								<td style="<%=css_td_col_ref_title%>"  width="20%"> 
+								<td style="<%=css_td_col_ref_title%>  text-align:center;"  width="20%"> 
 									<span style="<%=css_td_col_ref_title_text%>">Direccion</span>
 								</td>
 								
-								<!--<td style="<%=css_td_col_ref_title%>"  width="5%"> 
-									<span style="<%=css_td_col_ref_title_text%>">Telefono</span>
-								</td>-->
-								<td style="<%=css_td_col_ref_title%>"  width="10%"> 
-									<span style="<%=css_td_col_ref_title_text%>">Solicitante</span>
-								</td>
 								
-								<td style="<%=css_td_col_ref_title%>" width="10%"> 
+								<td style="<%=css_td_col_ref_title%>  text-align:center;"  width="10%"> 
+									<span style="<%=css_td_col_ref_title_text%>">Destinario</span>
+								</td>
+								 <td style="<%=css_td_col_ref_title%>"  width="5%"> 
+									<span style="<%=css_td_col_ref_title_text%>">Telefono</span>
+								</td> 
+								<td style="<%=css_td_col_ref_title%>  text-align:center;" width="10%"> 
 									<span style="<%=css_td_col_ref_title_text%>">Firma</span>
 								</td>
-								<td style="<%=css_td_col_ref_title%>" width="15%"> 
+								<td style="<%=css_td_col_ref_title%>  text-align:center;" width="15%"> 
 									<span style="<%=css_td_col_ref_title_text%>">Aclaracion</span>
 								</td>
-								<td style="<%=css_td_col_ref_title%>" width="10%"> 
+								<td style="<%=css_td_col_ref_title%> text-align:center;" width="10%"> 
 									<span style="<%=css_td_col_ref_title_text%>">DNI</span>
 								</td>
-								<td style="<%=css_td_col_ref_title%>" width="10%"> 
+								<td style="<%=css_td_col_ref_title%>  text-align:center;" width="10%"> 
 									<span style="<%=css_td_col_ref_title_text%>">Vinculo</span>
 								</td>
-								<td style="<%=css_td_col_ref_title%>" width="5%"> 
+								<td style="<%=css_td_col_ref_title%>  text-align:center;" width="5%"> 
 									<span style="<%=css_td_col_ref_title_text%>">Fecha</span>
 								</td>
 								
@@ -114,13 +114,13 @@ CantidadPiezas = rC("vCantidadPiezas")
 									<td style="<%=css_td_col_ref%> text-align:left;"> 
 										<span style="<%=css_td_col_ref_text%>"><%=rs("d_map_ad_address")%><br /><%=rs("d_aclaraciones")%>&nbsp;(<%=rs("dir_barrio")%>)</span>
 									</td>
-									<!--<td style="<%=css_td_col_ref%> text-align:left;"> 
-										<span style="<%=css_td_col_ref_text%>"><%=rs("d_telefono")%></span>
-									</td>-->
-									<td style="<%=css_td_col_ref%> text-align:left;"> 
-										<span style="<%=css_td_col_ref_text_tel%>"><%=rs("d_nombre")%></span>
-									</td>
 									
+									<td style="<%=css_td_col_ref%> text-align:left;"> 
+										<span style="<%=css_td_col_ref_text_tel%>"><strong><%=ucase(rs("d_nombre"))%></strong></span>
+									</td>
+									 <td style="<%=css_td_col_ref%> text-align:left;"> 
+										<span style="<%=css_td_col_ref_text%>"><%=rs("d_telefono")%></span>
+									</td> 
 									
 									<td style="<%=css_td_col_ref%> text-align:left;"> 
 										<span style="<%=css_td_col_ref_text%>"></span>
@@ -143,12 +143,12 @@ CantidadPiezas = rC("vCantidadPiezas")
 							
 							wend%>
 							
-							<tr style="background-color:#f2f2f2">
+							<!--<tr style="background-color:#f2f2f2">
 								<td style="<%=css_td_col_ref_title%>" colspan="8"> 
 									<span style="<%=css_td_col_ref_title_text%>">Piezas: <%=Piezas%> </span>
 								</td>
 								   
-							</tr>
+							</tr>-->
 							
 						</table>
 					</td>

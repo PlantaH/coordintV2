@@ -1,0 +1,21 @@
+{
+  "short_name": "Coordint",
+  "name": "Coordint S.R.L. - Gestión de Guías",
+  "icons": [
+    {
+      "src": "https://coordint.hql.com.ar/dist/img/logo.gif?v=0.0.3",
+      "type": "image/gif",
+      "sizes": "192x192"
+    },
+    {
+      "src": "https://coordint.hql.com.ar/dist/img/logo.gif?v=0.0.3",
+      "type": "image/gif",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "./login.asp",
+  "background_color": "#f8fafc",
+  "theme_color": "#0052cc",
+  "display": "standalone",
+  "orientation": "portrait"
+}

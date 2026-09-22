@@ -94,7 +94,7 @@ Do While Not RS.EOF
 	'r_direccion = "<font color=green>" & rs("r_map_ad_address") & "</font><br><font color=blue>"  & rs("d_map_ad_address") & "</font>"
 	r_direccion = "<font color=black>"  & rs("d_map_ad_address") & "</font>"
 	r_asignado = "<font color=black>"  & rs("asignado") & "</font>"
-	str_Data = str_Data & "[" & rs("ID") & ",'" & rs("codseg_Empresar")&"-<br><strong>" & rs("guia") & "<br><font color=red>" & rs("tipoEnvio") & "</font></strong>','" &   rs("sucursal") & "','" & rs("fechaCarga") & "','" & r_direccion &  "','" & rs("d_nombre") & "','" & r_asignado & "','" & rs("estado")  & " <b>" & rs("motivoNo") & "</b>','" & rs("fechaEntrega") & "','" & rs("diferencia") & "','" & rs("cierre") & "','Borrar','" & rs("repetidas") & "']"
+	str_Data = str_Data & "[" & rs("ID") & ",'" &     rs("guia") &   "','" &   rs("sucursal") & "','" & rs("fechaCarga") & "','" & ucase(r_direccion) &  "','" & ucase(rs("d_nombre")) & "','" & r_asignado & "','" & rs("estado")  & " <b>" & rs("motivoNo") & "</b>','" & rs("fechaEntrega") & "','" & rs("diferencia") & "','" & rs("cierre") & "','Borrar','" & rs("repetidas") & "']"
 		
 	RS.MoveNext
 	if Not RS.EOF then str_Data = str_Data & ", "			

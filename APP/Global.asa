@@ -1,0 +1,66 @@
+ <script language="vbscript" runat="server">
+Sub Session_OnStart
+	session("ClienteID") = session.SessionID*-1	
+	Session.timeout = 60*4
+
+	session.LCID = 1033
+	session("SessionID") =  session.SessionID
+	 
+End Sub 
+
+Sub Session_OnEnd
+	 
+
+End sub 
+
+
+Sub Application_OnStart    
+ 
+	DBname = "CoordInt"  
+	DBuser = "CoordInt"
+	DBpass = "CoordInt$1905?"        
+		
+	
+	Application("String") = "Provider=SQLOLEDB; Data Source=WIN-IFK26VFLCQ9; Initial Catalog=" & DBname & "; User ID=" & DBuser & "; Password=" & DBpass 
+	Application("String.Net") = "Data Source=WIN-IFK26VFLCQ9; Initial Catalog=" & DBname & "; User ID=" & DBuser & "; Password=" & DBpass  
+	 
+	
+	Application("SiteSkin") = "skin-black"
+	Application("SiteLang") = "plugins/datatables/dataTables.spanish.lang.json"
+	
+	Application("SiteName") = "CoordInt"  
+	
+	Application("SenderName") = "CoordInt"
+	Application("Sender") = ""
+	
+	 
+	Application("Dominio") = "https://coordint.hql.com.ar/"
+	Application("pathImagenes") = "https://coordint.hql.com.ar/"  
+	Application("global_host") = "https://148.113.197.232"  
+	Application("MapPath") = Server.MapPath(".")  
+	 
+	Application("URL_BASE") = "https://coordint.hql.com.ar/"
+	Application("SITE_NAME") = "CoordInt" 
+	 
+	
+	Application("Dominio_Mail") = https://coordint.hql.com.ar/"
+	 
+	
+	
+	Application("CDNpath") = "https://148.113.197.232/cdn"
+	Application("CDNpathAdmin") = Application("CDNpath") & "/admin/v5/"	
+	Application("PDFpath") = "https://148.113.197.232/pdf"
+	
+	''Para desarrollo en RSS-Servers
+	Application("GmapKey") = "AIzaSyCGWFVTHPa86yPfuBN3cAjpAuAja9B-JOM"
+	'' 						  
+
+	Application("url_optimizar_jpg") = "https://compressjpeg.com/es/"
+	Application("url_optimizar_png") = "https://compresspng.com/es/" 
+	
+	 
+	
+End sub 
+ 
+</script>
+ 

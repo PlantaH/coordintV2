@@ -150,6 +150,23 @@ set rC = nothing
 				<%end if%>
 					<input type="hidden" name="boton" value="ACEPTAR"> 
 					<input type="hidden" name="EmpresaID" id="EmpresaID"  value="7"> 
+					
+					 
+					<div class="form-group"  style="background-color:#E3FCBB; font-size:20px">
+						
+						<div class="row">
+							<div class="col-xs-12 col-sm-6">
+								<label><!--Leidas hoy:--> Entregadas hoy: </label>
+								 
+								<strong style="color:red"><%=CantHistoricoEntregadas%></strong>
+							</div>	
+							<div class="col-xs-12 col-sm-6">
+								<label><!--Leidas hoy:--> No Entregadas hoy: </label>
+								 
+								<strong style="color:red"><%=CantHistoricoNoEntregadas%></strong>
+							</div>
+						</div>
+					</div>
 					<div class="form-group">
 						
 						<div class="row">									
@@ -164,16 +181,7 @@ set rC = nothing
 									wend%>
 								</select>
 							</div>-->
-							<div class="col-xs-12 col-sm-1">
-								<label>Leidas hoy: Entregadas</label>
-								<br />
-								<strong style="color:red"><%=CantHistoricoEntregadas%></strong>
-							</div>	
-							<div class="col-xs-12 col-sm-1">
-								<label>Leidas hoy: No Entregadas</label>
-								<br />
-								<strong style="color:red"><%=CantHistoricoNoEntregadas%></strong>
-							</div>							
+														
 							<div class="col-xs-12 col-sm-2">
 								<label>Estado</label>
 								<select name="EstadoID" id="EstadoID" class="form-control" required data-bv-notempty-message="El campo es requerido">
@@ -190,7 +198,7 @@ set rC = nothing
 								<input type="text" class="form-control" name="sol_Paquete" id="sol_Paquete" tabindex="1" value="<%=sol_Paquete%>" required <%if MensajeErrorNoEncontro<>"" then%> style="display:none" <%end if%>  />
 							</div>
 							 
-							<div class="col-xs-12 col-sm-5">
+							<div class="col-xs-12 col-sm-7">
 								<br>
 								<strong style="color:red; font-size:16px"><%=msj%><strong>
 							</div>

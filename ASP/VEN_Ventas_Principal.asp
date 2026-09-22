@@ -142,7 +142,7 @@ end if
 				  <th>ID</th>
 				  <th>GUIA</th>
 				  <th>Sucursal</th>
-				  <th>Carga</th>				  
+				  <th>Cargada</th>				  
 				  <th>Direccion</th>
 				  <th>Destinatario</th>
 				  <th>Asignado</th>

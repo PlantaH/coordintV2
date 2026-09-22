@@ -150,7 +150,7 @@ end if
         <!-- Content Header (Page header) -->
         <section class="content-header">
           <h1>
-            Guia - Detalle
+            Guia - <%=NroGuia%>
             <!--<small>advanced tables</small>-->
           </h1>
           <!-- include file="botones.asp" -->
@@ -196,9 +196,9 @@ end if
 									   
 									  <div class="row invoice-info">
 										 
-										<div class="col-sm-4 invoice-col">
+										<div class="col-sm-2 invoice-col">
 										   <address>
-												<b>GUIA #<%=rs("codSeg_Empresar")%></b><br>
+												<b>GUIA <!--#<%=rs("codSeg_Empresar")%></b>--><br>
 												<b><font color="blue" size="6px"><%=NroGuia%></font></b><br>
 												<!--<b><font color="red" size="3px"><%=rs("codSeg")%></font></b><br>-->
 												<%if rs("noEntregaMotivo")<>"" then%>
@@ -211,6 +211,55 @@ end if
 											</address>
 										</div>
 										 
+										
+										
+										<!-- /.col -->
+										<div class="col-sm-6 invoice-col">
+											<%
+											if trim(rs("tel_area_code"))="" then												 
+												tele = replace(rs("d_telefono")," ","")											 
+												if left(tele,1) = "0" then tele = mid(tele,2,len(tele))											 
+												if left(tele,1) = "0" then tele = mid(tele,2,len(tele))	
+ 											
+											end if	
+											
+											if trim(rs("tel_area_code"))<>"" then											 
+												tele = replace(rs("tel_area_code")," ","")											 
+												if left(tele,1) = "0" then tele = mid(tele,2,len(tele))	
+												
+												if left(rs("tel_area_number"),2) = "00" then 
+													tele =tele &  mid(replace(rs("tel_area_number")," ","")	,3,len(rs("tel_area_number")))											 
+												else
+													tele = tele & 	rs("tel_area_number")								 
+												end if 									 
+											end if
+											
+											 
+											if left(tele,2)<>"54" then tele = "549" & tele
+											%>
+										   <address>
+											Destinatario: <strong><%=rs("d_nombre")%></strong><br>	
+											Direccion: <%=rs("d_map_ad_address")%><br>
+											Depto: <%=rs("dir_piso")%><br>										
+											Telefono: <%=tele%><br>
+											Barrio:<%=rs("dir_barrio")%><br>
+											<b><%=rs("d_aclaraciones")%></b><br><br>
+											
+											<%
+											
+											
+											if session("Cliente_Master") then
+												mwa = "Buenas tardes " & rs("d_nombre") &  ", me comunico del servicio de correo de Tarjeta Naranja. Tenemos una entrega en " & rs("d_map_ad_address") & ". Nuestro repartidor nos informó que no pudo realizar la entrega, podría confirmarnos si es correcto el domicilio por favor."
+											else
+												mwa = "Buenas tardes " & rs("d_nombre") &  ", me comunico del servicio de correo de Tarjeta Naranja. Tenemos una entrega en " & rs("d_map_ad_address") & ". Le recordamos que el envío no tiene costo a su cargo."
+											end if
+
+											%>
+											<i class="fa fa-whatsapp" style="color:green"></i>
+											<a class="text-decoration-none" href="https://wa.me/<%=tele%>?text=<%=mwa%>" style="color:green">Enviar Whatsapp</a>
+											 
+										  </address>
+										</div>
 										
 										<div class="col-sm-4 invoice-col">									 
 										  <address>
@@ -239,54 +288,6 @@ end if
 											<b><%=rs("r_info")%></b>-->
 										  </address>
 										</div>
-										<!-- /.col -->
-										<div class="col-sm-4 invoice-col">
-											<%
-											if trim(rs("tel_area_code"))="" then												 
-												tele = replace(rs("d_telefono")," ","")											 
-												if left(tele,1) = "0" then tele = mid(tele,2,len(tele))											 
-												if left(tele,1) = "0" then tele = mid(tele,2,len(tele))	
- 											
-											end if	
-											
-											if trim(rs("tel_area_code"))<>"" then											 
-												tele = replace(rs("tel_area_code")," ","")											 
-												if left(tele,1) = "0" then tele = mid(tele,2,len(tele))	
-												
-												if left(rs("tel_area_number"),2) = "00" then 
-													tele =tele &  mid(replace(rs("tel_area_number")," ","")	,3,len(rs("tel_area_number")))											 
-												else
-													tele = tele & 	rs("tel_area_number")								 
-												end if 									 
-											end if
-											
-											 
-											if left(tele,2)<>"54" then tele = "549" & tele
-											%>
-										   <address>
-											Destinatario: <strong><%=rs("d_nombre")%></strong><br>	
-											Dir: <%=rs("d_map_ad_address")%><br>
-											Dep: <%=rs("dir_piso")%><br>										
-											Tel: <%=tele%><br>
-											Barrio:<%=rs("dir_barrio")%><br>
-											<b><%=rs("d_aclaraciones")%></b><br><br>
-											
-											<%
-											
-											
-											if session("Cliente_Master") then
-												mwa = "Buenas tardes " & rs("d_nombre") &  ", me comunico del servicio de correo de Tarjeta Naranja. Tenemos una entrega en " & rs("d_map_ad_address") & ". Nuestro repartidor nos informó que no pudo realizar la entrega, podría confirmarnos si es correcto el domicilio por favor."
-											else
-												mwa = "Buenas tardes " & rs("d_nombre") &  ", me comunico del servicio de correo de Tarjeta Naranja. Tenemos una entrega en " & rs("d_map_ad_address") & ". Le recordamos que el envío no tiene costo a su cargo."
-											end if
-
-											%>
-											<i class="fa fa-whatsapp" style="color:green"></i>
-											<a class="text-decoration-none" href="https://wa.me/<%=tele%>?text=<%=mwa%>" style="color:green">Enviar Whatsapp al destinatario</a>
-											 
-										  </address>
-										</div>
-										
 									  </div>
 									  <!-- /.row -->
 									  <%if rs("estadoID")=2 or rs("estadoID")=3 then%>
@@ -310,7 +311,7 @@ end if
 								<div class="row">
 									<!-- accepted payments column -->
 									<div class="col-xs-12">
-										<p class="lead">Comentarios retiro:</p>
+										<p class="lead">Comentarios de retiro:</p>
 										<p class="text-muted well well-sm no-shadow" style="margin-top: 10px;">
 											<%=rs("inforetiro")%>
 										</p>
@@ -319,7 +320,7 @@ end if
 								<div class="row">
 									<!-- accepted payments column -->
 									<div class="col-xs-12">
-										<p class="lead">Comentarios entrega:</p>
+										<p class="lead">Comentarios de entrega:</p>
 										<p class="text-muted well well-sm no-shadow" style="margin-top: 10px;">
 											<%=rs("infoentrega")%>
 										</p>
@@ -350,9 +351,9 @@ end if
 										&nbsp;&nbsp;&nbsp;&nbsp;
 										<%end if%>
 										-->
-										<button type="button" class="btn btn-success"  data-toggle="modal" data-target="#modal-info"><i class="fa fa-check-square-o"></i>Entregado</button>
+										<button type="button" class="btn btn-success"  data-toggle="modal" data-target="#modal-info"><i class="fa fa-check-square-o"></i> ENTREGADO</button>
 										&nbsp;&nbsp;&nbsp;&nbsp;	
-										<button type="button" class="btn btn-danger"  data-toggle="modal" data-target="#modal-danger"><i class="fa fa-times"></i>NO Entregado</button>
+										<button type="button" class="btn btn-danger"  data-toggle="modal" data-target="#modal-danger"><i class="fa fa-times"></i> NO ENTREGADO</button>
 										
 										
 									

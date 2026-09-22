@@ -41,8 +41,8 @@ Permisos(130)
 						<div class="row">	
 							
 							<div class="col-xs-12 col-sm-2" >
-								<label>Guia</label> 
-								<input type="text" class="form-control" name="fil_NroGuia_G" id="fil_NroGuia_G" maxlength="20" placeholder="ingrese nro de guia ..." value="<%=session("VEN_FIL_NroGuia_G")%>" />
+								<label>&nbsp;Guia</label> 
+								<input type="text" class="form-control" name="fil_NroGuia_G" id="fil_NroGuia_G" maxlength="20" placeholder="Ingrese el nro de guia ..." value="<%=session("VEN_FIL_NroGuia_G")%>" />
 							</div>
 							<!--					 
 							<div class="col-xs-12 col-sm-1" >
@@ -56,25 +56,24 @@ Permisos(130)
 							</div>
 							-->
 							
+							<div class="col-xs-12 col-sm-2">
+								<label>&nbsp;Destinatario</label>
+								<input type="text" class="form-control" name="fil_Destinatario_G" id="fil_Destinatario_G" maxlength="50" placeholder="Ingrese el destinatario ..." value="<%=session("VEN_FIL_Destinatario_G") %>"  />
+							</div>
+							
+							<div class="col-xs-12 col-sm-2">
+								<label>&nbsp;Direccion</label>
+								<input type="text" class="form-control" name="fil_Direccion_G" id="fil_Direccion_G" maxlength="50" placeholder="Ingrese la direccion ..." value="<%=session("VEN_FIL_Direccion_G") %>"  />
+							</div>
 							
 							<div class="col-xs-12 col-sm-2" >
-								<label>Estado</label> 
-								<input type="text" class="form-control" name="fil_Estado_G" id="fil_Estado_G" maxlength="20" placeholder="ingrese estado ..." value="<%=session("VEN_FIL_Estado_G")%>" />
+								<label>&nbsp;Estado</label> 
+								<input type="text" class="form-control" name="fil_Estado_G" id="fil_Estado_G" maxlength="20" placeholder="Ingrese el estado ..." value="<%=session("VEN_FIL_Estado_G")%>" />
 							</div>
 							
 							<div class="col-xs-12 col-sm-2">
-								<label>Destinatario</label>
-								<input type="text" class="form-control" name="fil_Destinatario_G" id="fil_Destinatario_G" maxlength="50" placeholder="ingrese destinatario ..." value="<%=session("VEN_FIL_Destinatario_G") %>"  />
-							</div>
-							
-							<div class="col-xs-12 col-sm-2">
-								<label>Direccion</label>
-								<input type="text" class="form-control" name="fil_Direccion_G" id="fil_Direccion_G" maxlength="50" placeholder="ingrese direccion ..." value="<%=session("VEN_FIL_Direccion_G") %>"  />
-							</div>
-							
-							<div class="col-xs-12 col-sm-2">
-								<label>Fecha Carga</label>
-								<input type="text" class="form-control" name="fil_FechaCarga_G" id="fil_FechaCarga_G" maxlength="50" placeholder="ingrese aaaa/mm/dd" value="<%=session("VEN_FIL_FechaCarga_G") %>"  />
+								<label>&nbsp;Cargado el</label>
+								<input type="text" class="form-control" name="fil_FechaCarga_G" id="fil_FechaCarga_G" maxlength="50" placeholder="Ingrese aaaa/mm/dd" value="<%=session("VEN_FIL_FechaCarga_G") %>"  />
 							</div>
 							
 							<div class="col-xs-12 col-sm-2">
@@ -104,7 +103,7 @@ Permisos(130)
 				  <th>Carga</th>				  
 				  <th>Direccion</th>
 				  <th>Destinatario</th>
-				  <th>Asignado</th>
+				  <th>Moto</th>
 				  <th>Estado</th>
 				  <th>Finalizado</th>
 				  <th>Dif</th>

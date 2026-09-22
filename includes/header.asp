@@ -9,10 +9,10 @@
           </a>
          
           <!-- Logo -->
-          <!--<a href="principal/" class="logo">
-            <img src="dist/img/logo-hotelypago-interno.gif" alt="">
-            <span class="logo-title"></strong></span>
-          </a>-->
+           <a href="enviosgeneral/" class="logo">
+            <img src="dist/img/logo.gif" alt="">
+            <span class="logo-title"></span>
+          </a> 
           <div class="navbar-custom-menu ">
             <ul class="nav navbar-nav ">
               <!-- User Account: style can be found in dropdown.less -->

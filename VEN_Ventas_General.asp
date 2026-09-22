@@ -117,7 +117,7 @@ URL_BAJA = ""
                     "columns": [
                     { "visible": false},
                     { "visible": true },
-					{ "visible": true , "orderable": true},
+					{ "visible": false , "orderable": true},
 					{ "visible": true , "orderable": true},
 				    { "visible": true , "orderable": true},
 					{ "visible": true , "orderable": true},

@@ -11,7 +11,7 @@ else
 	UsarHttps = False
 end if
 
-'if socket = "http" then response.redirect "https://backend.coordint.com.ar"
+ if socket = "http" then response.redirect "https://coordint.hql.com.ar/"
 
  
 session("empresa_logo") = "logo.gif"
