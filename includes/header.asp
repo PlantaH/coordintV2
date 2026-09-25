@@ -9,10 +9,10 @@
           </a>
          
           <!-- Logo -->
-           <a href="enviosgeneral/" class="logo">
+           <a  class="logo">
             <img src="dist/img/logo.gif" alt="">
             <span class="logo-title"></span>
-          </a> 
+          </a>  
           <div class="navbar-custom-menu ">
             <ul class="nav navbar-nav ">
               <!-- User Account: style can be found in dropdown.less -->

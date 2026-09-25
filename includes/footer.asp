@@ -1,6 +1,6 @@
     <footer class="main-footer">
     
-        <%=Application("SITE_NAME")%>
+        <%'=Application("SITE_NAME")%>
         
          
     </footer>

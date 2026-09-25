@@ -112,7 +112,7 @@ CantidadPiezas = rC("vCantidadPiezas")
 										<%end if%>
 									</td>
 									<td style="<%=css_td_col_ref%> text-align:left;"> 
-										<span style="<%=css_td_col_ref_text%>"><%=rs("d_map_ad_address")%><br /><%=rs("d_aclaraciones")%>&nbsp;(<%=rs("dir_barrio")%>)</span>
+										<span style="<%=css_td_col_ref_text%> font-size:10px"><strong><%=rs("d_map_ad_address")%><br /><%=rs("aclaraciones")%>&nbsp;(<%=rs("dir_barrio")%>)</span>
 									</td>
 									
 									<td style="<%=css_td_col_ref%> text-align:left;"> 
