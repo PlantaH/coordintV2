@@ -1,3 +1,21 @@
+<%
+
+    Set connFunc = Server.CreateObject("ADODB.Connection")
+	connFunc.ConnectionString = "Provider=SQLOLEDB; Data Source=WIN-8R8JE5HR53D\BART; Initial Catalog=Enviosdonevi; User ID=EnviosDonevi; Password=Donevi123321; Max Pool Size=200"
+	connFunc.open		
+	set rsFunc = connFunc.execute("select 1 as t")
+	if not rsFunc.eof then
+		tipoEnvio = rsFunc("t") 
+		 
+	end if
+	rsFunc.close
+	set rsFunc = nothing	
+	connFunc.close
+	set connFunc = nothing
+	
+	response.end
+%>
+
 <!DOCTYPE html>
 <html lang="es">
 <head>

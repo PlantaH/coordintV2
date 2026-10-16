@@ -2,6 +2,8 @@
 response.ContentType = "charset=iso-8859-1"
 usuarioID = 0
 
+conn.execute("delete from enviosbase where NroGuia='ï»¿Nro Guia'")
+
 if request.ServerVariables("REQUEST_METHOD")="POST" and request.form("boton")="ACEPTAR" then
 	  
 	if request("sol_Paquete")<>"" then
@@ -15,7 +17,11 @@ if request.ServerVariables("REQUEST_METHOD")="POST" and request.form("boton")="A
 			end if
 			
 			if request("ModoPost")="FILE" then
-				set rE = conn.execute("select remito as codSeg_Empresar ,isnull(STUFF(CONVERT(VARCHAR(50),FechaControl, 127) ,20,4,''),CONVERT(VARCHAR(50),FechaControl,127))   as FechaControlAPI from Enviosbase where NroGuia='" &  request("sol_Paquete") & "' and Historico=0")
+				if request("ModoGuia") = "GUIA" then
+					set rE = conn.execute("select NroGuia,remito as codSeg_Empresar ,isnull(STUFF(CONVERT(VARCHAR(50),FechaControl, 127) ,20,4,''),CONVERT(VARCHAR(50),FechaControl,127))   as FechaControlAPI from Enviosbase where NroGuia='" &  request("sol_Paquete") & "' and Historico=0")
+				else
+					set rE = conn.execute("select NroGuia,remito as codSeg_Empresar ,isnull(STUFF(CONVERT(VARCHAR(50),FechaControl, 127) ,20,4,''),CONVERT(VARCHAR(50),FechaControl,127))   as FechaControlAPI from Enviosbase where Remito='" &  request("sol_Paquete") & "' and Historico=0")
+				end if
 				if not rE.eof then
 					Set Cmd = Server.CreateObject("ADODB.Command")
 					Cmd.Activeconnection = conn
@@ -24,7 +30,7 @@ if request.ServerVariables("REQUEST_METHOD")="POST" and request.form("boton")="A
 											
 					Cmd.parameters.refresh			
 					Cmd(1) = request("UsuarioAsignado")
-					Cmd(2) = request("sol_Paquete")
+					Cmd(2) = rE("NroGuia")'request("sol_Paquete")
 					Cmd(3) = request("EmpresaID")
 											
 					Cmd.execute,,adexecutenorecords	
@@ -192,7 +198,14 @@ end if
 								</select>
 							</div>-->
 							
-							<div class="col-xs-12 col-sm-3">
+							<div class="col-xs-12 col-sm-1">
+								<label>Tipo</label>
+								<select name="ModoGuia" id="ModoGuia" class="form-control" required data-bv-notempty-message="El campo es requerido">
+									 <option value="GUIA" <%if request("ModoGuia")="GUIA" then%> selected <%end if%>>GUIA</option>
+									<option value="REMITO" <%if request("ModoGuia")="REMITO" then%> selected <%end if%>>REMITO</option>
+								</select>
+							</div>
+							<div class="col-xs-12 col-sm-2">
 								<label>Mensajero</label>
 								<select name="UsuarioAsignado" id="UsuarioAsignado" class="form-control" required data-bv-notempty-message="El campo es requerido">
 									<option value="">Seleccione Mensajero</option>
@@ -207,7 +220,7 @@ end if
 							</div>
 							
 							<div class="col-xs-12 col-sm-2">
-								<label>Guia</label>
+								<label>Guia o remito</label>
 								<input type="text" class="form-control" name="sol_Paquete" id="sol_Paquete" tabindex="1" required />
 							</div>
 							<div class="col-xs-12 col-sm-6">
