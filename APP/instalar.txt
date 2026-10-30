@@ -1,0 +1,10 @@
+1. Desactivar la Optimización de Batería en el teléfono del chofer
+Esta es la solución más efectiva a nivel de sistema operativo. Si Android "optimiza" la batería para Google Chrome o para la PWA instalada, cortará el funcionamiento en segundo plano. El usuario debe hacer lo siguiente en su celular:
+
+Ir a Ajustes > Aplicaciones > Google Chrome (o la app Coordint si está instalada como PWA).
+
+Buscar la sección de Batería.
+
+Cambiar el ajuste de "Optimizado" a "Sin restricciones" o "No optimizado".
+
+Esto le da permiso a Android para dejar que el navegador mantenga los procesos de red y geolocalización activos aunque la pantalla se apague.

@@ -11,5 +11,6 @@
       <a href="logout.asp" style="color: var(--danger-color);">Salir</a>
     </nav>
   </header>
+  <script src="https://coordint.hql.com.ar/app/geo-tracker.js?v=1.0.0"></script>
 
    

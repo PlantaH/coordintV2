@@ -1,5 +1,5 @@
 <%	
-backURL = Application("Dominio")  & "ventas/"
+backURL = Application("Dominio")  & "enviosgeneral/"
 ID = request("ID")
 pN = request("pN") 
 
@@ -502,8 +502,8 @@ end if
 					</div>
 					 
 					<div class="modal-footer">
-					<button type="button" class="btn btn-outline pull-left" data-dismiss="modal">Cerrar</button>
-					<button type="button" class="btn btn-outline" onclick="return Finalizar(1)">Grabar</button>
+					<button type="button" class="btn btn-danger pull-left" data-dismiss="modal">Cerrar</button>
+					<button type="button" class="btn btn-success" onclick="return Finalizar(1)">Grabar</button>
 					
 					
 					
