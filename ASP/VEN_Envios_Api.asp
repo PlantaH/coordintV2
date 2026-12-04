@@ -22,7 +22,7 @@ end if
 <div class="content-wrapper"> 
   <!-- Content Header (Page header) -->
   <section class="content-header">
-    <h1><img src="https://www.nhz.com.ar/si/upload/tnaranja.png" width="100px" >  Envios API Naranja Pendientes <%if session("API_ConProblemas") = "1" then%>CON PROBLEMAS<%end if%>
+    <h1><img src="https://coordint.hql.com.ar/upload/tnaranja.png" width="100px" >  Envios API Naranja Pendientes <%if session("API_ConProblemas") = "1" then%>CON PROBLEMAS<%end if%>
       <!--<small>advanced tables</small>--> 
     </h1>	
     <!-- #include file="Botones.asp" -->

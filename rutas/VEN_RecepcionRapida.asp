@@ -4,18 +4,23 @@ usuarioID = 0
 MensajeError = ""
 MensajeErrorNoEncontro = ""
 
+' Sanea valores para las consultas SQL armadas como texto
+Function rcSQL(v)
+	rcSQL = Replace(Trim("" & v), "'", "''")
+End Function
+
 if request.ServerVariables("REQUEST_METHOD")="POST" and request.form("boton")="ACEPTAR" then
 	  
 	if request("sol_Paquete")<>"" then
 	
-		codSeg = request("sol_Paquete")
+		codSeg = Trim("" & request("sol_Paquete"))
 		if request("EmpresaID") = 7 then
-			set rE = conn.execute("select * from Solicitudes where Guia_Numero+ Guia_Codigo='" &  request("sol_Paquete") & "' and Historico=0")
+			set rE = conn.execute("select * from Solicitudes where Guia_Numero+ Guia_Codigo='" &  rcSQL(request("sol_Paquete")) & "' and Historico=0")
 			
 			if not rE.eof then codSeg = rE("codSeg")			 
 		end if
 		 
-		set rE = conn.execute("select * from Solicitudes where codSeg='" &  codSeg & "' and Historico=0")
+		set rE = conn.execute("select * from Solicitudes where codSeg='" &  rcSQL(codSeg) & "' and Historico=0")
 		if not rE.eof then
 			
 			sucursal = rE("campo21")
@@ -111,7 +116,7 @@ if request.ServerVariables("REQUEST_METHOD")="POST" and request.form("boton")="A
 		else
 			msj = "Guia " & codSeg & " no se encontro."
 			MensajeErrorNoEncontro  = "Guia " & codSeg & " no se encontro."
-			conn.execute("insert into Solicitudes_Log_No_Encontradas (codSeg,guia) values('" & codSeg & "','" & request("sol_Paquete")  & "')")		
+			conn.execute("insert into Solicitudes_Log_No_Encontradas (codSeg,guia) values('" & rcSQL(codSeg) & "','" & rcSQL(request("sol_Paquete"))  & "')")		
 		end if
 		set rE = nothing
 	end if
@@ -129,119 +134,109 @@ while not rC.eof
 wend
 set rC = nothing
 %>
- 
-   
-<div class="content-wrapper">
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
-      <h1>
-       Recepcion de guias
-      </h1>
-    </section>
-	
-	<section class="content">
-	    
-		<div class="row">
-			<div class="col-md-12">
-			
-				<div class="box-body body-form">
-				<%if MensajeErrorNoEncontro="" then%>				
-				<form role="form"  method="post" id="formABM" onsubmit="document.getElementById('sol_Paquete').readOnly = true; "> 
-				<%end if%>
-					<input type="hidden" name="boton" value="ACEPTAR"> 
-					<input type="hidden" name="EmpresaID" id="EmpresaID"  value="7"> 
-					
-					 
-					<div class="form-group"  style="background-color:#E3FCBB; font-size:20px">
-						
-						<div class="row">
-							<div class="col-xs-12 col-sm-6">
-								<label><!--Leidas hoy:--> Entregadas hoy: </label>
-								 
-								<strong style="color:red"><%=CantHistoricoEntregadas%></strong>
-							</div>	
-							<div class="col-xs-12 col-sm-6">
-								<label><!--Leidas hoy:--> No Entregadas hoy: </label>
-								 
-								<strong style="color:red"><%=CantHistoricoNoEntregadas%></strong>
-							</div>
+<%
+'------------------------------------------------------------------
+' Recepción de guías - diseño nuevo (misma lógica)
+'------------------------------------------------------------------
+Function rH(v)
+	rH = Server.HTMLEncode("" & v)
+End Function
+
+estadoSel = 4
+if "" & EstadoID <> "" then estadoSel = CInt(EstadoID)
+
+opcionesEstado = ""
+set pa = conn.execute("select * from estados where id in (4,5) order by id")
+while not pa.eof
+	chk = ""
+	if CInt(pa("id")) = estadoSel then chk = " checked"
+	if CInt(pa("id")) = 4 then
+		claseSeg = "ci-seg__ok" : iconoSeg = "fa-check"
+	else
+		claseSeg = "ci-seg__ko" : iconoSeg = "fa-times"
+	end if
+	opcionesEstado = opcionesEstado & "<label class=""" & claseSeg & """><input type=""radio"" name=""EstadoID"" value=""" & pa("id") & """" & chk & " required><span><i class=""fa " & iconoSeg & """></i> " & rH(pa("estado")) & "</span></label>"
+	pa.movenext
+wend
+set pa = nothing
+
+totalFinalizadasHoy = CLng("0" & CantHistoricoEntregadas) + CLng("0" & CantHistoricoNoEntregadas)
+%>
+
+<div class="content-wrapper ci-dash">
+	<section class="ci-page-head">
+		<div>
+			<div class="ci-eyebrow">Env&iacute;os &middot; Recepci&oacute;n</div>
+			<h1 class="ci-page-title">Recepci&oacute;n de gu&iacute;as</h1>
+			<p class="ci-page-sub">Eleg&iacute; el resultado y escane&aacute; cada gu&iacute;a para finalizarla.</p>
+		</div>
+	</section>
+
+	<section class="content ci-content">
+
+		<div class="ci-grid ci-grid--3">
+			<div class="ci-kpi ci-kpi--success"><div class="ci-kpi__icon"><i class="fa fa-check-circle"></i></div><div class="ci-kpi__body"><div class="ci-kpi__label">Entregadas hoy</div><div class="ci-kpi__value"><%=CantHistoricoEntregadas%></div><div class="ci-kpi__pct">finalizadas como entregadas</div></div></div>
+			<div class="ci-kpi ci-kpi--rose"><div class="ci-kpi__icon"><i class="fa fa-times-circle"></i></div><div class="ci-kpi__body"><div class="ci-kpi__label">No entregadas hoy</div><div class="ci-kpi__value"><%=CantHistoricoNoEntregadas%></div><div class="ci-kpi__pct">finalizadas como no entregadas</div></div></div>
+			<div class="ci-kpi ci-kpi--info"><div class="ci-kpi__icon"><i class="fa fa-flag-checkered"></i></div><div class="ci-kpi__body"><div class="ci-kpi__label">Total finalizadas hoy</div><div class="ci-kpi__value"><%=totalFinalizadasHoy%></div><div class="ci-kpi__pct">entre ambos resultados</div></div></div>
+		</div>
+
+		<%if MensajeErrorNoEncontro = "" then%>
+		<div class="ci-card ci-asig-card">
+			<form role="form" method="post" id="formABM" onsubmit="document.getElementById('sol_Paquete').readOnly = true;">
+				<input type="hidden" name="boton" value="ACEPTAR">
+				<input type="hidden" name="EmpresaID" id="EmpresaID" value="7">
+
+				<div class="ci-asig-form ci-recep-form">
+					<div>
+						<label>Resultado</label>
+						<div class="ci-seg ci-seg--estado"><%=opcionesEstado%></div>
+					</div>
+					<div class="ci-scan-wrap">
+						<label for="sol_Paquete">N&uacute;mero de gu&iacute;a</label>
+						<div class="ci-scan">
+							<i class="fa fa-barcode"></i>
+							<input type="text" class="form-control" name="sol_Paquete" id="sol_Paquete" tabindex="1" value="<%=rH(sol_Paquete)%>" required autocomplete="off" autofocus placeholder="Escane&aacute; o escrib&iacute; el n&uacute;mero"/>
 						</div>
 					</div>
-					<div class="form-group">
-						
-						<div class="row">									
-							
-							<!--<div class="col-xs-12 col-sm-3">
-								<label>Empresa</label>
-								<select name="EmpresaID" id="EmpresaID" class="form-control" required data-bv-notempty-message="El campo es requerido">
-									<%set pa=conn.execute("select * from Clientes where ID in (7)")
-									while not pa.eof%>
-										<option value="<%=pa("ID")%>" <%if cint(ClienteID)=cint(pa("ID")) then%> selected <%end if%>><%=pa("Nombre")%></option>
-									<%pa.movenext
-									wend%>
-								</select>
-							</div>-->
-														
-							<div class="col-xs-12 col-sm-2">
-								<label>Estado</label>
-								<select name="EstadoID" id="EstadoID" class="form-control" required data-bv-notempty-message="El campo es requerido">
-									<%set pa=conn.execute("select * from estados where id in (4,5)")
-									while not pa.eof%>
-										<option value="<%=pa("id")%>" <%if cint(EstadoID)=cint(pa("id")) then%> selected <%end if%>><%=pa("estado")%></option>
-									<%pa.movenext
-									wend%>
-								</select>
-							</div>
-							
-							<div class="col-xs-12 col-sm-3">
-								<label>Guia</label>
-								<input type="text" class="form-control" name="sol_Paquete" id="sol_Paquete" tabindex="1" value="<%=sol_Paquete%>" required <%if MensajeErrorNoEncontro<>"" then%> style="display:none" <%end if%>  />
-							</div>
-							 
-							<div class="col-xs-12 col-sm-7">
-								<br>
-								<strong style="color:red; font-size:16px"><%=msj%><strong>
-							</div>
-							 
-							<div class="box-footer">
-							 <%if MensajeErrorNoEncontro="" then%>
-								 <button type="submit" class="btn btn-primary">Finalizar</button>
-							<%else%>
-								&nbsp;<hr>
-							<%end if%> 
-							</div>
-							
-						</div>
-					</div>
-					<%if MensajeErrorNoEncontro="" then%>
-				   </form>
-				   <%end if%> 
+					<div><button type="submit" class="ci-btn-asignar"><i class="fa fa-flag-checkered"></i> Finalizar</button></div>
 				</div>
-								
+				<p class="ci-hint"><i class="fa fa-info-circle"></i>El resultado queda seleccionado; con el lector de c&oacute;digos cada lectura se finaliza sola al recibir el <kbd>Enter</kbd>.</p>
+			</form>
+
+			<%if MensajeError <> "" then%>
+			<div class="ci-result ci-result--warn">
+				<div class="ci-result__icon"><i class="fa fa-exclamation"></i></div>
+				<div class="ci-result__body">
+					<div class="ci-result__title">Atenci&oacute;n</div>
+					<div><%=rH(MensajeError)%></div>
+					<div class="ci-result__actions">
+						<a class="ci-btn-sm ci-btn-sm--red" href="VEN_RecepcionRapida_Cambio.asp?sol_Paquete=<%=Server.URLEncode("" & sol_Paquete)%>&cambiarEstadoID=<%=cambiarEstadoID%>&modo=0"><i class="fa fa-exchange"></i> Cambiar estado y finalizar</a>
+						<a class="ci-btn-sm ci-btn-sm--green" href="VEN_RecepcionRapida_Cambio.asp?sol_Paquete=<%=Server.URLEncode("" & sol_Paquete)%>&cambiarEstadoID=<%=cambiarEstadoID%>&modo=1"><i class="fa fa-check"></i> Finalizar sin cambiar estado</a>
+					</div>
+				</div>
+			</div>
+			<%elseif msj <> "" then%>
+			<div class="ci-result ci-result--ok">
+				<div class="ci-result__icon"><i class="fa fa-check"></i></div>
+				<div><%=rH(msj)%></div>
+			</div>
+			<%end if%>
+		</div>
+		<%else%>
+		<div class="ci-card ci-asig-card">
+			<input type="hidden" id="sol_Paquete" value="">
+			<div class="ci-result ci-result--error" style="margin-top:0">
+				<div class="ci-result__icon"><i class="fa fa-search"></i></div>
+				<div class="ci-result__body">
+					<div class="ci-result__title">Gu&iacute;a no encontrada</div>
+					<div><%=rH(MensajeErrorNoEncontro)%> Qued&oacute; registrada para revisi&oacute;n.</div>
+					<div class="ci-result__actions">
+						<a class="ci-btn-sm" href="javascript:window.history.back()"><i class="fa fa-arrow-left"></i> Volver y seguir escaneando</a>
+					</div>
+				</div>
 			</div>
 		</div>
-		<%if MensajeError<>"" then%>
-		<div class="alert alert-warning alert-dismissible"> 
-			<h5 style="color: black; font-size:22px; font-weight:bold;"><i class="fa fa-exclamation-triangle"></i> Atencion!</h5>
-			<h5 style="color: black; font-size:18px; font-weight:bold;"><%=MensajeError%></h5>
-			<button class="btn btn-block btn-danger btn-lg" onclick="window.location='VEN_RecepcionRapida_Cambio.asp?sol_Paquete=<%=sol_Paquete%>&cambiarEstadoID=<%=cambiarEstadoID%>&modo=0'">Cambiar estado y finalizar</button>&nbsp;
-			<button class="btn btn-block btn-success btn-lg" onclick="window.location='VEN_RecepcionRapida_Cambio.asp?sol_Paquete=<%=sol_Paquete%>&cambiarEstadoID=<%=cambiarEstadoID%>&modo=1'">Finalizar sin cambiar estado</button>
-		</div>
 		<%end if%>
-		
-		<%if MensajeErrorNoEncontro<>"" then%>
-		<div class="alert alert-danger alert-dismissible"> 
-			<h5 style="color: black; font-size:22px; font-weight:bold;"><i class="fa fa-exclamation-triangle"></i> Atencion!</h5>
-			<h5 style="color: black; font-size:18px; font-weight:bold;"><%=MensajeErrorNoEncontro%></h5>
-			<button class="btn btn-block btn-danger btn-lg" onclick="window.history.back()">Volver</button>&nbsp;			
-		</div>
-		<%end if%>
-		
-		
-		
-		
-	</section>
-	
 
+	</section>
 </div>
- 

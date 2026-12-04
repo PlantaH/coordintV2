@@ -97,7 +97,7 @@ end if
         <!-- Content Header (Page header) -->
         <section class="content-header">
           <h1>
-            <img src="https://www.nhz.com.ar/si/upload/telecom.png" width="100px" > Envio - Detalle
+            <img src="https://coordint.hql.com.ar/upload/telecom.png" width="100px" > Envio - Detalle
             <!--<small>advanced tables</small>-->
           </h1>
           <!-- include file="botones.asp" -->

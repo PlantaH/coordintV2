@@ -18,7 +18,7 @@ session("upload_file_path") = Trim(request("path"))
 }
 
 .ffile_fake {
-	background:#666 url(https://www.nhz.com.ar/si/base/btn_uploadfile_esp.png) no-repeat 0 0;
+	background:#666 url(https://coordint.hql.com.ar/base/btn_uploadfile_esp.png) no-repeat 0 0;
 	display:block;
 	height:30px;
 	width:200px;

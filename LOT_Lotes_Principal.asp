@@ -69,104 +69,69 @@ URL_BAJA = "importar-baja"
         <script src="dist/js/app.min.js" type="text/javascript"></script>
 		
 		
-		<script src="plugins/pagination/listboxWithButtons.js" type="text/javascript"></script>
 		
         <!-- page script -->
-        <script type="text/javascript">		
-			
-            $(function () {			
-                $('#tablaDatos').dataTable({
-					scrollX: true,
-					 
-					
-					
-					 "sPaginationType": "listboxWithButtons",
-					 
-                    //Opcional, se usa para ocultar columna/s
-                    //En caso de usarse se deben pasar la cantidad total de columnas
-                    "columns": [
-                    { "visible": true},
-                    { "visible": true },
-					{ "visible": true , "orderable": true},
-				    { "visible": true , "orderable": true},
-					{ "visible": true , "orderable": true},
-					{ "visible": true , "orderable": true}   ,
-					 { 
-                        "visible": true, "orderable": false, "targets": 0,
-                        render: function (o) { return '<i class="fa fa-trash-o table-item-delete" data-original-title="Delete"></i>'; }
-                    }
-                    ],
-                    //
-					
-					"columnDefs": [
-					{ "width": "10%", "targets": 0 },
-					{ "width": "30%", "targets": 1 },
-					{ "width": "30%", "targets": 2 },
-					{ "width": "5%", "targets": 3 },
-					{ "width": "5%", "targets": 4 },
-					{ "width": "20%", "targets": 5 }  
-					],
-					
-                    "displayLength": 50,
-                    "lengthMenu": [[10, 20, 25, 50], [10, 20, 25, 50]],
-                    "responsive": true,
+        <script type="text/javascript">
+            $(function () {
+
+                function esc(t) {
+                    return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+                        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+                    });
+                }
+                function miles(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+
+                var table = $('#tablaDatos').DataTable({
                     "processing": true,
                     "serverSide": true,
-                    "ajax": {
-                        url: "ASP/<%=URL_XHR%>", // json datasource
-                        //data: {action: 'getEMP2'},
-                        type: 'post'  // method  , by default get
-                    },
-                    "language": {
-                        "url": "<%=Application("SiteLang")%>"
-                    }
-
+                    "displayLength": 50,
+                    "lengthMenu": [[10, 25, 50, 100], [10, 25, 50, 100]],
+                    "order": [[5, 'desc']],
+                    "autoWidth": false,
+                    "ajax": { url: "ASP/<%=URL_XHR%>", type: 'post' },
+                    "language": { "url": "<%=Application("SiteLang")%>" },
+                    "columns": [
+                        { "width": "80px", render: function (d) {
+                            return '<span class="ci-lote-num">#' + esc(d) + '</span>';
+                        } },
+                        { render: function (d) { return esc(d); } },
+                        { render: function (d) {
+                            if (!d) return '<div class="ci-file is-empty"><i class="fa fa-file-o"></i> Sin nombre</div>';
+                            return '<div class="ci-file"><i class="fa fa-file-text-o"></i> ' + esc(d) + '</div>';
+                        } },
+                        { "width": "120px", render: function (d) {
+                            return d == '1'
+                                ? '<span class="ci-status ci-status--ok">Procesado</span>'
+                                : '<span class="ci-status ci-status--pend">Pendiente</span>';
+                        } },
+                        { "width": "230px", render: function (d) {
+                            var p = String(d).split('|'), reg = parseInt(p[0], 10) || 0, fin = parseInt(p[1], 10) || 0;
+                            var pct = reg > 0 ? Math.round(fin * 100 / reg) : 0;
+                            var cls = pct >= 70 ? '' : (pct >= 30 ? 'is-mid' : 'is-low');
+                            return '<div class="ci-prog"><div class="ci-prog__txt"><span><strong>' + miles(fin) + '</strong> de ' + miles(reg) +
+                                ' finalizadas</span><span>' + pct + '%</span></div><div class="ci-prog__bar"><span class="' + cls +
+                                '" style="width:' + Math.min(pct, 100) + '%"></span></div></div>';
+                        } },
+                        { "width": "130px", render: function (d) {
+                            var p = String(d).split('|');
+                            return '<div class="ci-date"><strong>' + esc(p[0]) + '</strong><span>' + (p[1] ? esc(p[1]) + ' hs' : '') + '</span></div>';
+                        } },
+                        { "width": "50px", "orderable": false, "className": "text-right", render: function () {
+                            return '<button type="button" class="ci-icon-btn js-borrar" title="Eliminar lote"><i class="fa fa-trash-o"></i></button>';
+                        } }
+                    ]
                 });
-				 
+
+                // Eliminar lote (misma confirmación y misma URL que antes)
+                $('#tablaDatos tbody').on('click', '.js-borrar', function (e) {
+                    e.stopPropagation();
+                    var data = table.row($(this).closest('tr')).data();
+                    var pageNmr = table.page.info().page;
+                    if (data && window.confirm('\u00BFEliminar el lote #' + data[0] + '?')) {
+                        window.location = "<%=URL_BAJA%>/" + data[0] + "/" + pageNmr + "/";
+                    }
+                });
             });
-			 
-			$(document).ready(function() {
-				// Setup - add a text input to each footer cell
-				$('#tablaDatos tfoot th').each( function () {
-					var title = $('#tablaDatos tfoot th').eq( $(this).index() ).text();
-					 $(this).html( '<input type="text" class="form-control" placeholder="'+title+'" />' );
-				} );
-			 
-				// DataTable
-				var table = $('#tablaDatos').DataTable();
-				 
-				// Apply the filter
-				$("#tablaDatos tfoot input").on( 'keyup change', function () {
-					table
-						.column( $(this).parent().index()+':visible' )
-						.search( this.value )
-						.draw();
-				} );				 
-							 
-		
-				$('#tablaDatos tbody').on('click', 'tr', function() {				
-					var data = table.row(this).data();					 					
-				} );
-				
-				$('#tablaDatos tbody').on('click', 'td', function () {	
-					var rowIdx = table.cell(this).index().row;				 
-					var data = table.row(rowIdx).data();		
-
-					var info = table.page.info();
-					var pageNmr = info.page;
-
-					if(table.cell(this).index().columnVisible == 6) {
-						if (window.confirm("Desea eliminar?")) { 
-								window.location = "<%=URL_BAJA%>/" + data[0] + "/" + pageNmr + "/"
-							};				 
-					
-						 
-					};
-				} ); 
-			} );
-			
-			
-			
         </script>
         <%''Fin personalizado JS de la página%>
 

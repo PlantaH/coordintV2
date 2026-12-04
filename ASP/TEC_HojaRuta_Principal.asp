@@ -12,7 +12,7 @@ PER_Alta = false
 <div class="content-wrapper"> 
   <!-- Content Header (Page header) -->
   <section class="content-header">
-    <h1><img src="https://www.nhz.com.ar/si/upload/telecom.png" width="100px" >  Hoja de Ruta
+    <h1><img src="https://coordint.hql.com.ar/upload/telecom.png" width="100px" >  Hoja de Ruta
       <!--<small>advanced tables</small>--> 
     </h1>	
     <!-- #include file="Botones.asp" -->

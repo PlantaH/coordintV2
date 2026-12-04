@@ -2,6 +2,17 @@
 response.ContentType = "application/json; charset=iso-8859-1"
 str_Data = ""
 
+Function jEsc(v)
+	Dim r
+	r = "" & v
+	r = Replace(r, "\", "\\")
+	r = Replace(r, """", "\""")
+	r = Replace(r, vbCr, " ")
+	r = Replace(r, vbLf, " ")
+	r = Replace(r, vbTab, " ")
+	jEsc = """" & r & """"
+End Function
+
 if 1=1 then 'if session("VEN_FIL_Estado_G")<>"" or session("VEN_FIL_Codigo_G")<>"" or session("VEN_FIL_NroGuia_G")<>"" or session("VEN_FIL_Destinatario_G")<>"" or session("VEN_FIL_Direccion_G")<>"" or session("VEN_FIL_FechaCarga_G")<>""  or session("VEN_FIL_Pack_G")<>""  then
 
 Set conn = Server.CreateObject("ADODB.Connection")
@@ -9,13 +20,13 @@ conn.ConnectionString = Application("String")
 conn.open 
  
 ''''''''''''''''''''''''''''''''''''''
-session("draw") = session("draw") + 1 
-draw     = session("draw")
+draw     = CLng("0" & request("draw"))
 start    = request("start")
 cantReg  = request("length")
 ordenCol = request("order[0][column]")
-ordenDir = request("order[0][dir]")
-filtro   = request("search[value]")
+ordenDir = LCase("" & request("order[0][dir]"))
+if ordenDir <> "asc" then ordenDir = "desc"
+filtro   = Replace(Trim("" & request("search[value]")), "'", "''")
  
 
 if ordenCol = "0" or ordenCol = "" then
@@ -53,6 +64,7 @@ if session("VEN_FIL_FechaCarga_G")<>"" then sSqlFiltro = sSqlFiltro &  " and (s.
 if session("VEN_FIL_Codigo_G")<>"" then sSqlFiltro = sSqlFiltro &  " and (s.codseg_Empresar = '" &   session("VEN_FIL_Codigo_G") & "') "
  
 if session("VEN_FIL_Pack_G")<>"" then sSqlFiltro = sSqlFiltro &  " and (s.tipoEnvio = '" &   session("VEN_FIL_Pack_G") & "') "
+if session("VEN_FIL_Estado_G")<>"" then sSqlFiltro = sSqlFiltro &  " and (s.estado like '" &   session("VEN_FIL_Estado_G") & "%') "
 'if session("VEN_FIL_Estado_G")<>"" then sSqlFiltro = sSqlFiltro &  " and ( (s.estado like '" &   session("VEN_FIL_Estado_G") & "%') or (s.motivoNo like '%" &   session("VEN_FIL_Estado_G") & "%') ) "
 '''FILTROS'''
 
@@ -62,7 +74,8 @@ end if
 
 
 set rC = conn.execute(sSql & sSqlFiltro )
-recordsTotal = rC("cant")
+recordsFiltered = rC("cant")
+recordsTotal = recordsFiltered
 '''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 session("VEN_Reporte") = "SELECT * FROM  Lista_Envios_Historica s  where 1=1 " & sSqlFiltro 
 
@@ -92,37 +105,24 @@ Do While Not RS.EOF
 	cant_Reg = cant_Reg + 1
 	
 	'r_direccion = "<font color=green>" & rs("r_map_ad_address") & "</font><br><font color=blue>"  & rs("d_map_ad_address") & "</font>"
-	r_direccion = "<font color=black>"  & rs("d_map_ad_address") & "</font>"
-	r_asignado = "<font color=black>"  & rs("asignado") & "</font>"
-	
-	d_nombre = ucase(rs("d_nombre"))
-	d_nombre = replace(	d_nombre , "'", "")
-	d_nombre = replace(	d_nombre , """", "")
-	r_did_nombrereccion = replace(	d_nombre , "\", " ")
-	
-	r_asignado = replace(	r_asignado , "'", "")
-	r_asignado = replace(	r_asignado , """", "")
-	r_asignado = replace(	r_asignado , "\", " ")
-	
-	str_Data = str_Data & "[" & rs("ID") & ",'" &     rs("guia") &   "','" &   rs("sucursal") & "','" & rs("fechaCarga") & "','" & ucase(r_direccion) &  "','" & d_nombre & "','" & r_asignado & "','" & rs("estado")  & " <b>" & rs("motivoNo") & "</b>','" & rs("fechaEntrega") & "','" & rs("diferencia") & "','" & rs("cierre") & "','Borrar','" & rs("repetidas") & "']"
-		
+	str_Data = str_Data & "[" & rs("ID") & "," & jEsc(rs("guia")) & "," & jEsc(rs("sucursal")) & "," & jEsc(rs("fechaCarga")) & "," & jEsc(UCase("" & rs("d_map_ad_address"))) & "," & jEsc(UCase("" & rs("d_nombre"))) & "," & jEsc(rs("asignado")) & "," & jEsc(rs("estado") & "|" & rs("motivoNo")) & "," & jEsc(rs("fechaEntrega")) & "," & jEsc(rs("diferencia")) & "," & jEsc(rs("cierre")) & "," & jEsc("Borrar") & "," & CLng("0" & rs("repetidas")) & "]"
 	RS.MoveNext
-	if Not RS.EOF then str_Data = str_Data & ", "			
+	if Not RS.EOF then str_Data = str_Data & ","			
 Loop	
 
 set rs = nothing
 
-str_response = "{'draw':" & draw & ",'recordsTotal':" & recordsTotal & ",'recordsFiltered':" & recordsTotal  & ",'data':[" & str_Data &"]}"
+str_response = "{""draw"":" & draw & ",""recordsTotal"":" & recordsTotal & ",""recordsFiltered"":" & recordsFiltered & ",""data"":[" & str_Data & "]}"
 
 
 conn.close
 set conn = nothing
 
 else
-	str_response = "{'draw':0,'recordsTotal':0,'recordsFiltered':0,'data':[" & str_Data &"]}"
+	str_response = "{""draw"":0,""recordsTotal"":0,""recordsFiltered"":0,""data"":[]}"
 end if
 
-response.write replace(str_response,"'","""")
+response.write str_response
 
 
 %>

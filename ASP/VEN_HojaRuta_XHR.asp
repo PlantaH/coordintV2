@@ -6,19 +6,28 @@ End Function
 
 response.ContentType = "application/json; charset=iso-8859-1"
 str_Data = ""
+
+Function jEsc(v)
+	Dim r
+	r = "" & v
+	r = Replace(r, "\", "\\")
+	r = Replace(r, """", "\""")
+	r = Replace(r, vbCr, " ")
+	r = Replace(r, vbLf, " ")
+	jEsc = """" & r & """"
+End Function
  
 Set conn = Server.CreateObject("ADODB.Connection")
 conn.ConnectionString = Application("String")
 conn.open 
  
 ''''''''''''''''''''''''''''''''''''''
-session("draw") = session("draw") + 1 
-draw     = session("draw")
+draw     = CLng("0" & request("draw"))
 start    = request("start")
 cantReg  = request("length")
 ordenCol = request("order[0][column]")
 ordenDir = request("order[0][dir]")
-filtro   = request("search[value]")
+filtro   = Replace(Trim("" & request("search[value]")), "'", "''")
  
 
 if ordenCol = "0" or ordenCol = "" then
@@ -62,21 +71,21 @@ Do While Not RS.EOF
 	cant_Reg = cant_Reg + 1
 	
 	 
-	str_Data = str_Data & "[" & rs("usuarioID") & "," & rs("fecha") & ",'" & rs("usuarioID") & " - " & rs("entrega") & "','" &  ArmarFecha(rs("fecha")) & "','" & rs("cantidad") &  "','RutaNoBarras','Ruta','Guia','Traspaso','Barras','Mapa']"
+	str_Data = str_Data & "[" & rs("usuarioID") & "," & rs("fecha") & "," & jEsc(rs("usuarioID") & " - " & rs("entrega")) & "," & jEsc(ArmarFecha(rs("fecha"))) & "," & jEsc(rs("cantidad")) & ",""RutaNoBarras"",""Ruta"",""Guia"",""Traspaso"",""Barras"",""Mapa""]"
 		
 	RS.MoveNext
-	if Not RS.EOF then str_Data = str_Data & ", "			
+	if Not RS.EOF then str_Data = str_Data & ","			
 Loop	
 
 set rs = nothing
 
-str_response = "{'draw':" & draw & ",'recordsTotal':" & recordsTotal & ",'recordsFiltered':" & recordsTotal  & ",'data':[" & str_Data &"]}"
+str_response = "{""draw"":" & draw & ",""recordsTotal"":" & recordsTotal & ",""recordsFiltered"":" & recordsTotal & ",""data"":[" & str_Data & "]}"
 
 
 conn.close
 set conn = nothing
 
-response.write replace(str_response,"'","""")
+response.write str_response
 
 
 %>

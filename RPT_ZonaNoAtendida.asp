@@ -37,7 +37,7 @@ set rs = conn.execute("select guia_numero,campo21 from Solicitudes s inner join 
              <table width="100%" style="<%=css_table%>">
                 <tr>
                     <td style="<%=cssbs_col__3%>">
-                        <img src="https://www.nhz.com.ar/si/base/nav_log_xl_blanco.png" style="<%=css_page_logo%>">
+                        <img src="https://coordint.hql.com.ar/dist/img/logo.gif" style="<%=css_page_logo%>">
                     </td>
                     <td>
                         <h2 style="<%=css_h2%>">NX - ZONA NO ATENDIDA <span style="<%=css_h2_span%>"></span></h2>

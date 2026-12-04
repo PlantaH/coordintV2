@@ -1,6 +1,15 @@
+<!-- #include file="includes/totp.asp" -->
+<!-- #include file="includes/recordar.asp" -->
 <%
 
 empresa_logo = session("empresa_logo")
+
+' Borra el "mantener sesión iniciada" de este navegador
+Set connLogout = Server.CreateObject("ADODB.Connection")
+connLogout.ConnectionString = Application("String")
+connLogout.open
+REC_Borrar connLogout
+connLogout.close : Set connLogout = Nothing
 
 session.Contents.RemoveAll()
 

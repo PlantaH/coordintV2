@@ -79,7 +79,7 @@ end if
     <!-- Content Header (Page header) -->
     <section class="content-header">
       <h1>
-        <img src="https://www.nhz.com.ar/si/upload/tnaranja.png" width="100px" > Recepcion rápida
+        <img src="https://coordint.hql.com.ar/upload/tnaranja.png" width="100px" > Recepcion rápida
       </h1>
     </section>
 	

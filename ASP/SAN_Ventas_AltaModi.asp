@@ -81,7 +81,7 @@ end if
       <div class="content-wrapper">
         <!-- Content Header (Page header) -->
        <section class="content-header">
-		<h1><img src="https://www.nhz.com.ar/si/upload/santander.png" width="100px" > Envios   
+		<h1><img src="https://coordint.hql.com.ar/upload/santander.png" width="100px" > Envios   
 		  <!--<small>advanced tables</small>--> 
 		</h1>	
 		<!-- #include file="Botones.asp" -->

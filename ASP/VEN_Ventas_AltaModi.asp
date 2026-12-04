@@ -144,258 +144,197 @@ if ID<>"" then
 	if rs("primeraVisita")<>"" then PrimeraVisita = rs("primeraVisita")
 end if
 %>
- 
-      <!-- Right side column. Contains the navbar and content of the page -->
-      <div class="content-wrapper">
-        <!-- Content Header (Page header) -->
-        <section class="content-header">
-          <h1>
-            Guia - <%=NroGuia%>
-            <!--<small>advanced tables</small>-->
-          </h1>
-          <!-- include file="botones.asp" -->
+      <%
+      '------------------------------------------------------------------
+      ' Detalle de guía - diseño nuevo (misma lógica y mismos campos)
+      '------------------------------------------------------------------
+      Function gH(v)
+      	gH = Server.HTMLEncode("" & v)
+      End Function
+      Function gFecha(d)
+      	gFecha = Right("0" & Day(d),2) & "/" & Right("0" & Month(d),2) & "/" & Year(d) & " " & Right("0" & Hour(d),2) & ":" & Right("0" & Minute(d),2) & " hs"
+      End Function
+
+      if MsjValidado = "" then
+      	gEstadoID = 0
+      	if not IsNull(rs("estadoID")) then gEstadoID = CInt(rs("estadoID"))
+      	select case gEstadoID
+      		case 1     : gBadge = "ci-badge--noentregado"
+      		case 2     : gBadge = "ci-badge--retiro"
+      		case 3     : gBadge = "ci-badge--transito"
+      		case 4     : gBadge = "ci-badge--entregado"
+      		case 5     : gBadge = "ci-badge--noentregado"
+      		case else  : gBadge = "ci-badge--muted"
+      	end select
+
+      	' Teléfono (misma normalización que antes)
+      	if trim(rs("tel_area_code"))="" then
+      		tele = replace("" & rs("d_telefono")," ","")
+      		if left(tele,1) = "0" then tele = mid(tele,2,len(tele))
+      		if left(tele,1) = "0" then tele = mid(tele,2,len(tele))
+      	end if
+      	if trim(rs("tel_area_code"))<>"" then
+      		tele = replace(rs("tel_area_code")," ","")
+      		if left(tele,1) = "0" then tele = mid(tele,2,len(tele))
+      		if left(rs("tel_area_number"),2) = "00" then
+      			tele = tele & mid(replace(rs("tel_area_number")," ",""),3,len(rs("tel_area_number")))
+      		else
+      			tele = tele & rs("tel_area_number")
+      		end if
+      	end if
+      	if left(tele,2)<>"54" then tele = "549" & tele
+
+      	if session("Cliente_Master") then
+      		mwa = "Buenas tardes " & rs("d_nombre") &  ", me comunico del servicio de correo de Tarjeta Naranja. Tenemos una entrega en " & rs("d_map_ad_address") & ". Nuestro repartidor nos informó que no pudo realizar la entrega, podría confirmarnos si es correcto el domicilio por favor."
+      	else
+      		mwa = "Buenas tardes " & rs("d_nombre") &  ", me comunico del servicio de correo de Tarjeta Naranja. Tenemos una entrega en " & rs("d_map_ad_address") & ". Le recordamos que el envío no tiene costo a su cargo."
+      	end if
+
+      	gMapa = "https://www.google.com/maps/search/?api=1&query=" & Server.URLEncode(Trim("" & rs("d_map_ad_address")) & ", " & Trim("" & rs("dir_barrio")))
+
+      	TipoServicio = ""
+      	if rs("TipoServicio") = "016" then TipoServicio = "Con contrato"
+      	if rs("TipoServicio") = "017" then TipoServicio = "Sin contrato"
+      end if
+      %>
+      <div class="content-wrapper ci-dash">
+
+        <section class="ci-guia-head">
+          <div>
+            <div class="ci-eyebrow">Env&iacute;os &middot; Detalle de gu&iacute;a</div>
+            <h1 class="ci-page-title">Gu&iacute;a <span class="ci-guia-num"><%=gH(NroGuia)%></span>
+              <%if MsjValidado = "" then%><span class="ci-badge <%=gBadge%>"><%=gH(rs("estado"))%></span><%end if%>
+            </h1>
+            <%if MsjValidado = "" then%><p class="ci-page-sub">Remitente: <strong><%=gH(rs("r_nombre"))%></strong></p><%end if%>
+          </div>
+          <div class="ci-page-actions">
+            <a href="<%=backURL%>" class="ci-btn-ghost"><i class="fa fa-arrow-left"></i> Volver</a>
+          </div>
         </section>
 
-        <!-- Main content -->
-		
-		
-			<section class="content">
-			  <div class="row">
-				<div class="col-xs-12 col-lg-12">
-				  <!-- general form elements disabled -->
-				  <div class="box box-warning">
-					<%if MsjValidado<>"" then%>
-						<div class="box-header">
-						  <h3 class="box-title"><%=MsjValidado%></h3>			  
-						</div><!-- /.box-header -->
-					<%else%>
-					 
-						<div class="box-body body-form">
-							 
-						 
-							<!----------------------------------------------------->
-							<form role="form"  method="post" id="formABM">
-							
-							<input type="hidden" name="boton" value="ACEPTAR">
-							<input type="hidden" name="ID" value="<%=ID%>">
-							<input type="hidden" name="EstadoID" value="<%=rs("estadoID")%>">
-							<input type="hidden" id="Nuevo_EstadoID" name="Nuevo_EstadoID" value="">
-							
-							<input type="hidden" id="NoEntregaMotivo" name="NoEntregaMotivo" value="">
-							<input type="hidden" id="NoEntregaComentarios" name="NoEntregaComentarios" value="">
-							
-							<input type="hidden" id="EntregaRecepcion" name="EntregaRecepcion" value="">
-							<input type="hidden" id="EntregaComentarios" name="EntregaComentarios" value="">
-							
-							  
-							
-							<div class="form-group">
-								<div class="row">
-									
-									<section class="invoice">
-									   
-									  <div class="row invoice-info">
-										 
-										<div class="col-sm-2 invoice-col">
-										   <address>
-												<b>GUIA <!--#<%=rs("codSeg_Empresar")%></b>--><br>
-												<b><font color="blue" size="6px"><%=NroGuia%></font></b><br>
-												<!--<b><font color="red" size="3px"><%=rs("codSeg")%></font></b><br>-->
-												<%if rs("noEntregaMotivo")<>"" then%>
-													No Entregado:<%=rs("MOTIVONOENTREGA")%> <br><%=rs("NoEntregaComentarios")%>
-												<%end if%>
-												<%if rs("EntregaRecepcion")<>"" then%>
-													Recibio:<%=rs("EntregaRecepcion")%> <br><%=rs("EntregaComentarios")%>
-												<%end if%>
-												 
-											</address>
-										</div>
-										 
-										
-										
-										<!-- /.col -->
-										<div class="col-sm-6 invoice-col">
-											<%
-											if trim(rs("tel_area_code"))="" then												 
-												tele = replace(rs("d_telefono")," ","")											 
-												if left(tele,1) = "0" then tele = mid(tele,2,len(tele))											 
-												if left(tele,1) = "0" then tele = mid(tele,2,len(tele))	
- 											
-											end if	
-											
-											if trim(rs("tel_area_code"))<>"" then											 
-												tele = replace(rs("tel_area_code")," ","")											 
-												if left(tele,1) = "0" then tele = mid(tele,2,len(tele))	
-												
-												if left(rs("tel_area_number"),2) = "00" then 
-													tele =tele &  mid(replace(rs("tel_area_number")," ","")	,3,len(rs("tel_area_number")))											 
-												else
-													tele = tele & 	rs("tel_area_number")								 
-												end if 									 
-											end if
-											
-											 
-											if left(tele,2)<>"54" then tele = "549" & tele
-											%>
-										   <address>
-											Destinatario: <strong><%=rs("d_nombre")%></strong><br>	
-											Direccion: <%=rs("d_map_ad_address")%><br>
-											Depto: <%=rs("dir_piso")%><br>										
-											Telefono: <%=tele%><br>
-											Barrio:<%=rs("dir_barrio")%><br>
-											<b><%=rs("d_aclaraciones")%></b><br><br>
-											
-											<%
-											
-											
-											if session("Cliente_Master") then
-												mwa = "Buenas tardes " & rs("d_nombre") &  ", me comunico del servicio de correo de Tarjeta Naranja. Tenemos una entrega en " & rs("d_map_ad_address") & ". Nuestro repartidor nos informó que no pudo realizar la entrega, podría confirmarnos si es correcto el domicilio por favor."
-											else
-												mwa = "Buenas tardes " & rs("d_nombre") &  ", me comunico del servicio de correo de Tarjeta Naranja. Tenemos una entrega en " & rs("d_map_ad_address") & ". Le recordamos que el envío no tiene costo a su cargo."
-											end if
+        <section class="content ci-content">
+        <%if MsjValidado<>"" then%>
+          <div class="ci-card"><div class="ci-note"><i class="fa fa-info-circle"></i><div><%=MsjValidado%></div></div></div>
+        <%else%>
+          <form role="form" method="post" id="formABM">
+            <input type="hidden" name="boton" value="ACEPTAR">
+            <input type="hidden" name="ID" value="<%=ID%>">
+            <input type="hidden" name="EstadoID" value="<%=rs("estadoID")%>">
+            <input type="hidden" id="Nuevo_EstadoID" name="Nuevo_EstadoID" value="">
+            <input type="hidden" id="NoEntregaMotivo" name="NoEntregaMotivo" value="">
+            <input type="hidden" id="NoEntregaComentarios" name="NoEntregaComentarios" value="">
+            <input type="hidden" id="EntregaRecepcion" name="EntregaRecepcion" value="">
+            <input type="hidden" id="EntregaComentarios" name="EntregaComentarios" value="">
 
-											%>
-											<i class="fa fa-whatsapp" style="color:green"></i>
-											<a class="text-decoration-none" href="https://wa.me/<%=tele%>?text=<%=mwa%>" style="color:green">Enviar Whatsapp</a>
-											 
-										  </address>
-										</div>
-										
-										<div class="col-sm-4 invoice-col">									 
-										  <address>
-											Remitente: <strong><%=rs("r_nombre")%></strong><br>	
-											Estado: <%=rs("estado")%><br>
-											<!--Sucursal: <font color="blue"><%=rs("Sucursal")%></font><br>-->
-											<%
-											TipoServicio = ""
-											if rs("TipoServicio") = "016" then TipoServicio = "CON CONTRATRO"
-											if rs("TipoServicio") = "017" then TipoServicio = "SIN CONTRATRO"
-											if TipoServicio<>"" then%>
-												Tipo Servicio: <font color="green"><%=TipoServicio%></strong></font><br>
-											<%end if
-											if rs("FechaEntrega")<>"" then%>
-											Fecha: <font color="blue"><%=FormatDateTime(rs("FechaEntrega"),1)%></font><br>
-											Hora: <font color="blue"><%=FormatDateTime(rs("FechaEntrega"),4)%></font><br>
-											<%end if
-											if rs("FechaHistorico")<>"" then%>
-											Historico: <font color="blue"><%=FormatDateTime(rs("FechaHistorico"),1)%></font><br>
-											Hora: <font color="blue"><%=FormatDateTime(rs("FechaHistorico"),4)%></font><br>
-											<%end if%>
-											<!--Dir: <%=rs("r_map_ad_address")%><br>
-											Dep: <%=rs("r_piso")%><br>										
-											Tel: <%=rs("r_telefono")%><br>
-											Email: <%=rs("r_email")%><br>
-											<b><%=rs("r_info")%></b>-->
-										  </address>
-										</div>
-									  </div>
-									  <!-- /.row -->
-									  <%if rs("estadoID")=2 or rs("estadoID")=3 then%>
-									  <div class="row invoice-info">									 
-										<div class="col-sm-12 invoice-col">
-											<address>
-											<%if rs("estadoID")=2 then%>
-												<label>Comentarios Retiro</label>
-												<input type="text" class="form-control" name="motivo" maxlength="500" required value="-">
-											<%end if%>
-											<%if rs("estadoID")=3 then%>
-												<label>Comentarios Entrega</label>
-												<input type="text" class="form-control" name="motivo" maxlength="500" required placeholder="Complete con el DNI de quien recibe el envio">
-											<%end if%>
-											</address>
-										</div>
-									  </div>
-									  <%end if%>
-									</section>
-								</div>
-								<div class="row">
-									<!-- accepted payments column -->
-									<div class="col-xs-12">
-										<p class="lead">Comentarios de retiro:</p>
-										<p class="text-muted well well-sm no-shadow" style="margin-top: 10px;">
-											<%=rs("inforetiro")%>
-										</p>
-									</div>
-								</div>
-								<div class="row">
-									<!-- accepted payments column -->
-									<div class="col-xs-12">
-										<p class="lead">Comentarios de entrega:</p>
-										<p class="text-muted well well-sm no-shadow" style="margin-top: 10px;">
-											<%=rs("infoentrega")%>
-										</p>
-									</div>
-								</div>
-								<!----------------------------------------------------->
-								<%if rs("estadoID")<>4 and rs("estadoID")<>5 and rs("estadoID")<>6 and rs("estadoID")<>7  then%>
-								<div class="box-footer">
-									
-										
-									
-									<%if rs("estadoID")=2 then%>										  
-										
-										 
-										<button type="submit" class="btn btn-info" onclick='$("#Nuevo_EstadoID").val("3")'>Retirado</button>
-										&nbsp;&nbsp;&nbsp;&nbsp;
-										<button type="submit" class="btn btn-danger"  onclick='$("#Nuevo_EstadoID").val("7")'>NO Retirado</button>
-										
-									 
-									<%else%>
-									 	<!--
-										<%if tipoAPI then
-											if PrimeraVisita = "" then%>
-												<button type="submit" class="btn btn-success" onclick='$("#Nuevo_EstadoID").val("-1")'>PRIMERA VISITA</button>
-											<%else%>
-												Primera Visita:<%=PrimeraVisita%>
-											<%end if%>
-										&nbsp;&nbsp;&nbsp;&nbsp;
-										<%end if%>
-										-->
-										<button type="button" class="btn btn-success"  data-toggle="modal" data-target="#modal-info"><i class="fa fa-check-square-o"></i> ENTREGADO</button>
-										&nbsp;&nbsp;&nbsp;&nbsp;	
-										<button type="button" class="btn btn-danger"  data-toggle="modal" data-target="#modal-danger"><i class="fa fa-times"></i> NO ENTREGADO</button>
-										
-										
-									
-									<%end if%>
-								</div>
-								
-								<%end if%>
-								
-								<%if session("Cliente_Master") then%>
-									<div class="box-footer">
-										SOLO ADMINISTRADOR : 
-										<!--
-										<button type="button" class="btn btn-info" onclick="window.open('VEN_VER_JSON.asp?id=<%=ID%>')"><i class="fa fa-file-code-o"></i> JSON</button>
-										&nbsp;&nbsp;&nbsp;&nbsp;
-										-->
-										
-										<button type="button" class="btn btn-warning"  data-toggle="modal" data-target="#modal-admision"><i class="fa fa-shopping-cart"></i> Admision</button>
-										&nbsp;&nbsp;&nbsp;&nbsp;	
-										<button type="button" class="btn btn-success"  data-toggle="modal" data-target="#modal-info"><i class="fa fa-check-square-o"></i> Entregado</button>	
-										&nbsp;&nbsp;&nbsp;&nbsp;									 	
-										<button type="button" class="btn btn-danger"  data-toggle="modal" data-target="#modal-danger"><i class="fa fa-times"></i> NO Entregado</button>
-										&nbsp;&nbsp;&nbsp;&nbsp;	
-										<!--
-										<button type="button" class="btn btn-succes" onclick="window.open ('<%=Application("Dominio")%>verguia/<%=rs("codSeg")%>/')" ><i class="fa fa-print"></i> Imprimir</button>	
-										-->
-								</div> 
-								<%end if%>
-							</div><!-- /.box-body -->		
-						</div>
-						</form>
-						 
-					<%end if%>
-				  </div><!-- /.box -->
-				</div><!--/.col (right) -->
-			  </div>   <!-- /.row -->
-			  
-			  
-			    
-			</section>
-			<!--</section>--><!-- /.content -->
-		 
-		 
+            <div class="ci-guia-grid">
+
+              <!-- Destinatario -->
+              <div class="ci-card">
+                <div class="ci-sec-title"><i class="fa fa-user"></i> Destinatario</div>
+                <h2 class="ci-dest-name"><%=gH(rs("d_nombre"))%></h2>
+                <div class="ci-info-list">
+                  <div class="ci-info"><div class="ci-info__icon"><i class="fa fa-map-marker"></i></div><div><div class="ci-info__label">Direcci&oacute;n</div><div class="ci-info__value<%if Trim("" & rs("d_map_ad_address"))="" then%> is-empty<%end if%>"><%if Trim("" & rs("d_map_ad_address"))="" then%>Sin dato<%else%><%=gH(rs("d_map_ad_address"))%><%end if%></div></div></div>
+                  <div class="ci-info"><div class="ci-info__icon"><i class="fa fa-building-o"></i></div><div><div class="ci-info__label">Depto / piso</div><div class="ci-info__value<%if Trim("" & rs("dir_piso"))="" then%> is-empty<%end if%>"><%if Trim("" & rs("dir_piso"))="" then%>Sin dato<%else%><%=gH(rs("dir_piso"))%><%end if%></div></div></div>
+                  <div class="ci-info"><div class="ci-info__icon"><i class="fa fa-map-o"></i></div><div><div class="ci-info__label">Barrio</div><div class="ci-info__value<%if Trim("" & rs("dir_barrio"))="" then%> is-empty<%end if%>"><%if Trim("" & rs("dir_barrio"))="" then%>Sin dato<%else%><%=gH(rs("dir_barrio"))%><%end if%></div></div></div>
+                  <div class="ci-info"><div class="ci-info__icon"><i class="fa fa-phone"></i></div><div><div class="ci-info__label">Tel&eacute;fono</div><div class="ci-info__value">+<%=gH(tele)%></div></div></div>
+                </div>
+                <%if Trim("" & rs("d_aclaraciones"))<>"" then%>
+                <div class="ci-note"><i class="fa fa-sticky-note-o"></i><div><strong>Aclaraciones:</strong> <%=gH(rs("d_aclaraciones"))%></div></div>
+                <%end if%>
+                <div class="ci-contact">
+                  <a href="https://wa.me/<%=tele%>?text=<%=mwa%>" target="_blank" class="ci-btn-wa"><i class="fa fa-whatsapp"></i> Enviar WhatsApp</a>
+                  <a href="tel:+<%=tele%>" class="ci-btn-tel"><i class="fa fa-phone"></i> Llamar</a>
+                  <a href="<%=gMapa%>" target="_blank" class="ci-btn-map"><i class="fa fa-location-arrow"></i> Ver en el mapa</a>
+                </div>
+              </div>
+
+              <!-- Envío -->
+              <div class="ci-card">
+                <div class="ci-sec-title"><i class="fa fa-barcode"></i> Env&iacute;o</div>
+                <div class="ci-guia-big"><span id="ci-nroguia"><%=gH(NroGuia)%></span> <button type="button" class="ci-copy-sm" title="Copiar n&uacute;mero" onclick="ciCopiarGuia(this)"><i class="fa fa-clone"></i></button></div>
+                <div class="ci-kv"><span>Remitente</span><strong><%=gH(rs("r_nombre"))%></strong></div>
+                <div class="ci-kv"><span>Estado</span><strong><span class="ci-badge <%=gBadge%>"><%=gH(rs("estado"))%></span></strong></div>
+                <%if TipoServicio<>"" then%>
+                <div class="ci-kv"><span>Tipo de servicio</span><strong><%=TipoServicio%></strong></div>
+                <%end if%>
+                <%if rs("FechaEntrega")<>"" then%>
+                <div class="ci-kv"><span>Fecha de entrega</span><strong><%=gFecha(rs("FechaEntrega"))%></strong></div>
+                <%end if%>
+                <%if rs("FechaHistorico")<>"" then%>
+                <div class="ci-kv"><span>Hist&oacute;rico</span><strong><%=gFecha(rs("FechaHistorico"))%></strong></div>
+                <%end if%>
+                <%if rs("EntregaRecepcion")<>"" then%>
+                <div class="ci-kv"><span>Recibi&oacute;</span><strong><%=gH(rs("EntregaRecepcion"))%><%if rs("EntregaComentarios")<>"" then%><br><small><%=gH(rs("EntregaComentarios"))%></small><%end if%></strong></div>
+                <%end if%>
+                <%if rs("noEntregaMotivo")<>"" then%>
+                <div class="ci-kv"><span>No entregado</span><strong><%=gH(rs("MOTIVONOENTREGA"))%><%if rs("NoEntregaComentarios")<>"" then%><br><small><%=gH(rs("NoEntregaComentarios"))%></small><%end if%></strong></div>
+                <%end if%>
+              </div>
+            </div>
+
+            <!-- Registrar retiro / entrega -->
+            <%if rs("estadoID")<>4 and rs("estadoID")<>5 and rs("estadoID")<>6 and rs("estadoID")<>7 then%>
+            <div class="ci-card ci-entrega">
+              <%if rs("estadoID")=2 then%>
+                <div class="ci-card__head"><h3><i class="fa fa-inbox"></i> Registrar retiro</h3></div>
+                <label for="motivo">Comentarios del retiro</label>
+                <input type="text" class="form-control" id="motivo" name="motivo" maxlength="500" required value="-">
+                <div class="ci-entrega-actions">
+                  <button type="submit" class="ci-btn-big ci-btn-big--ok" onclick='$("#Nuevo_EstadoID").val("3")'><i class="fa fa-check"></i> Retirado</button>
+                  <button type="submit" class="ci-btn-big ci-btn-big--ko" onclick='$("#Nuevo_EstadoID").val("7")'><i class="fa fa-times"></i> No retirado</button>
+                </div>
+              <%else%>
+                <div class="ci-card__head"><h3><i class="fa fa-check-square-o"></i> Registrar entrega</h3></div>
+                <%if rs("estadoID")=3 then%>
+                <label for="motivo">DNI de quien recibe el env&iacute;o</label>
+                <input type="text" class="form-control" id="motivo" name="motivo" maxlength="500" required placeholder="Complete con el DNI de quien recibe el env&iacute;o">
+                <%end if%>
+                <div class="ci-entrega-actions">
+                  <button type="button" class="ci-btn-big ci-btn-big--ok" data-toggle="modal" data-target="#modal-info"><i class="fa fa-check"></i> Entregado</button>
+                  <button type="button" class="ci-btn-big ci-btn-big--ko" data-toggle="modal" data-target="#modal-danger"><i class="fa fa-times"></i> No entregado</button>
+                </div>
+              <%end if%>
+            </div>
+            <%end if%>
+
+            <!-- Comentarios -->
+            <div class="ci-card ci-card--gap">
+              <div class="ci-sec-title"><i class="fa fa-comments-o"></i> Comentarios</div>
+              <div class="ci-hist">
+                <div class="ci-hist__item">
+                  <div class="ci-hist__title"><i class="fa fa-inbox"></i> Retiro</div>
+                  <%if Trim("" & rs("inforetiro"))="" then%><div class="ci-hist__body is-empty">Sin comentarios</div><%else%><div class="ci-hist__body"><%=rs("inforetiro")%></div><%end if%>
+                </div>
+                <div class="ci-hist__item">
+                  <div class="ci-hist__title"><i class="fa fa-truck"></i> Entrega</div>
+                  <%if Trim("" & rs("infoentrega"))="" then%><div class="ci-hist__body is-empty">Sin comentarios</div><%else%><div class="ci-hist__body"><%=rs("infoentrega")%></div><%end if%>
+                </div>
+              </div>
+            </div>
+
+            <!-- Solo administrador -->
+            <%if session("Cliente_Master") then%>
+            <div class="ci-admin">
+              <div class="ci-admin__label"><i class="fa fa-lock"></i> Solo administrador</div>
+              <div class="ci-admin__btns">
+                <button type="button" class="ci-btn-sm ci-btn-sm--amber" data-toggle="modal" data-target="#modal-admision"><i class="fa fa-shopping-cart"></i> Admisi&oacute;n</button>
+                <button type="button" class="ci-btn-sm ci-btn-sm--green" data-toggle="modal" data-target="#modal-info"><i class="fa fa-check"></i> Forzar entregado</button>
+                <button type="button" class="ci-btn-sm ci-btn-sm--red" data-toggle="modal" data-target="#modal-danger"><i class="fa fa-times"></i> Forzar no entregado</button>
+              </div>
+            </div>
+            <%end if%>
+          </form>
+          <script>
+            function ciCopiarGuia(btn) {
+              var t = document.getElementById('ci-nroguia').innerText;
+              if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () {
+                btn.innerHTML = '<i class="fa fa-check"></i>';
+                setTimeout(function () { btn.innerHTML = '<i class="fa fa-clone"></i>'; }, 1500);
+              });
+            }
+          </script>
+        <%end if%>
+        </section>
       </div><!-- /.content-wrapper -->
 
 <div class="modal modal-info fade" id="modal-info">

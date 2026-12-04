@@ -5,6 +5,8 @@
              folder instead of downloading all of them to reduce the load. -->
         <!--<link href="dist/css/skins/_all-skins.min.css" rel="stylesheet" type="text/css" />-->
         <link href="dist/css/skins/_all-skins_C.css?v=<%=versionNoCache%>" rel="stylesheet" type="text/css" />
+        <!-- Tema CoordInt (colores, tipografía, tablero) -->
+        <link href="dist/css/coordint-theme.css?v=1.0.9" rel="stylesheet" type="text/css" />
     
         <!--Google Fonts-->
         <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,700" rel="stylesheet">

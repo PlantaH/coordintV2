@@ -9,7 +9,7 @@ solapa_activa="NARANJA"
 <html lang="es">
 
     <head>
-        
+
 		<%''Común al sitema%>
         <!-- #include file="includes/head.asp" -->
 
@@ -17,35 +17,32 @@ solapa_activa="NARANJA"
         <!-- DATA TABLES -->
         <link href="plugins/datatables/dataTables.bootstrap.css" rel="stylesheet" type="text/css" />
 		<%''Fin personalizado CSS de la página%>
-		
+
 		<!-- Ionicons -->
 		<link href="plugins/Ionicons/css/ionicons.min.css"  rel="stylesheet" >
-        
+
 		<%''Files (CSS y js IE<9) que personalizan el sitema%>
         <!-- #include file="includes/head_template_custome.asp" -->
-		
-            
+
     </head>
 
     <body class="hold-transition sidebar-mini">
 
         <!-- header -->
         <!-- #include file="includes/header.asp" -->
-        
+
         <!-- sidebar -->
         <!-- #include file="includes/sidebar.asp" -->
 
-        <!-- home -->
-		 
+        <!-- tablero -->
 		<!-- #include file="includes/principalNuevo.asp" -->
-			 
-		 
+
         <!-- footer -->
         <!-- #include file="includes/footer.asp" -->
-        
+
 		<!-- scripts -->
         <!-- #include file="includes/scripts.asp" -->
-        
+
         <%''Inicia personalizado JS de la página%>
 		<script src="plugins/datatables/jquery.dataTables.js" type="text/javascript"></script>
         <script src="plugins/datatables/dataTables.bootstrap.js" type="text/javascript"></script>
@@ -55,86 +52,115 @@ solapa_activa="NARANJA"
         <script src='plugins/fastclick/fastclick.min.js'></script>
         <!-- AdminLTE App -->
         <script src="dist/js/app.min.js" type="text/javascript"></script>
-		
-		<!-- jQuery Knob -->
-		<script src="plugins/knob/jquery.knob.js"></script>
-		
-        <!-- page script -->
+		<!-- Chart.js 4 -->
+		<script src="plugins/chartjs/chart.umd.min.js"></script>
+
         <script>
-		 $(function () {
-    /* jQueryKnob */
+		$(function () {
 
-    $(".knob").knob({
-      change : function (value) {
-		return false;
-       console.log("change : " + value);
-       },
-       release : function (value) {
-	   return false;
-       console.log("release : " + value);
-       },
-       cancel : function () {
-	   return false;
-       console.log("cancel : " + this.value);
-       },
-      draw: function () {
+			/* ---- Gráfico de distribución por estado ---- */
+			var cv = document.getElementById('ci-chart-estados');
+			if (cv && window.Chart) {
+				var labels = cv.getAttribute('data-labels').split('|');
+				var values = cv.getAttribute('data-values').split(',').map(Number);
+				var total  = values.reduce(function (a, b) { return a + b; }, 0);
+				var colors = ['#dc2626', '#0ea5e9', '#94a3b8', '#f2a516', '#059669', '#e11d48'];
 
-        // "tron" case
-        if (this.$.data('skin') == 'tron') {
+				if (total > 0) {
+					Chart.defaults.font.family = "'Inter', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+					Chart.defaults.color = '#64748b';
 
-          var a = this.angle(this.cv)  // Angle
-              , sa = this.startAngle          // Previous start angle
-              , sat = this.startAngle         // Start angle
-              , ea                            // Previous end angle
-              , eat = sat + a                 // End angle
-              , r = true;
+					new Chart(cv, {
+						type: 'doughnut',
+						data: {
+							labels: labels,
+							datasets: [{
+								data: values,
+								backgroundColor: colors,
+								borderColor: '#ffffff',
+								borderWidth: 3,
+								hoverOffset: 6
+							}]
+						},
+						options: {
+							responsive: true,
+							maintainAspectRatio: false,
+							cutout: '68%',
+							plugins: {
+								legend: {
+									position: 'right',
+									labels: {
+										usePointStyle: true,
+										pointStyle: 'circle',
+										boxWidth: 8,
+										boxHeight: 8,
+										padding: 14,
+										generateLabels: function (chart) {
+											var ds = chart.data.datasets[0];
+											return chart.data.labels.map(function (l, i) {
+												var v = ds.data[i];
+												return {
+													text: l + '  ' + v.toLocaleString('es-AR') + ' (' + (v * 100 / total).toFixed(1).replace('.', ',') + '%)',
+													fillStyle: ds.backgroundColor[i],
+													strokeStyle: ds.backgroundColor[i],
+													pointStyle: 'circle',
+													hidden: !chart.getDataVisibility(i),
+													index: i
+												};
+											});
+										}
+									},
+									onClick: function (e, item, legend) {
+										legend.chart.toggleDataVisibility(item.index);
+										legend.chart.update();
+									}
+								},
+								tooltip: {
+									callbacks: {
+										label: function (ctx) {
+											return ' ' + ctx.label + ': ' + ctx.parsed.toLocaleString('es-AR');
+										}
+									}
+								}
+							}
+						},
+						plugins: [{
+							id: 'ciCenter',
+							afterDraw: function (chart) {
+								var a = chart.chartArea, c = chart.ctx;
+								if (!a) return;
+								var x = (a.left + a.right) / 2, y = (a.top + a.bottom) / 2;
+								c.save();
+								c.textAlign = 'center';
+								c.fillStyle = '#0f172a';
+								c.font = "700 26px 'Inter', 'Segoe UI', Arial, sans-serif";
+								c.fillText(total.toLocaleString('es-AR'), x, y + 4);
+								c.fillStyle = '#64748b';
+								c.font = "500 12px 'Inter', 'Segoe UI', Arial, sans-serif";
+								c.fillText('abiertos', x, y + 22);
+								c.restore();
+							}
+						}]
+					});
+				}
 
-          this.g.lineWidth = this.lineWidth;
+				// leyenda abajo en pantallas chicas
+				if (window.matchMedia && window.matchMedia('(max-width: 767px)').matches) {
+					var ch = Chart.getChart ? Chart.getChart(cv) : null;
+					if (ch) { ch.options.plugins.legend.position = 'bottom'; ch.update(); }
+				}
+			}
 
-          this.o.cursor
-          && (sat = eat - 0.3)
-          && (eat = eat + 0.3);
-
-          if (this.o.displayPrevious) {
-            ea = this.startAngle + this.angle(this.value);
-            this.o.cursor
-            && (sa = ea - 0.3)
-            && (ea = ea + 0.3);
-            this.g.beginPath();
-            this.g.strokeStyle = this.previousColor;
-            this.g.arc(this.xy, this.xy, this.radius - this.lineWidth, sa, ea, false);
-            this.g.stroke();
-          }
-
-          this.g.beginPath();
-          this.g.strokeStyle = r ? this.o.fgColor : this.fgColor;
-          this.g.arc(this.xy, this.xy, this.radius - this.lineWidth, sat, eat, false);
-          this.g.stroke();
-
-          this.g.lineWidth = 2;
-          this.g.beginPath();
-          this.g.strokeStyle = this.o.fgColor;
-          this.g.arc(this.xy, this.xy, this.radius - this.lineWidth + 1 + this.lineWidth * 2 / 3, 0, 2 * Math.PI, false);
-          this.g.stroke();
-
-          return false;
-        }
-      }
-    });
-    /* END JQUERY KNOB */
-
-    //INITIALIZE SPARKLINE CHARTS
-    $(".sparkline").each(function () {
-      var $this = $(this);
-      $this.sparkline('html', $this.data());
-    }); 
-
- 
- 
-  });
-  
-  
-
+			/* ---- Tabla de guías sin asignar ---- */
+			if ($('#ci-tbl-sinasignar').length && $.fn.dataTable) {
+				$('#ci-tbl-sinasignar').dataTable({
+					"oLanguage": { "sUrl": "<%=Application("SiteLang")%>" },
+					"iDisplayLength": 10,
+					"aaSorting": [],
+					"bAutoWidth": false
+				});
+			}
+		});
 		</script>
         <%''Fin personalizado JS de la página%>
 

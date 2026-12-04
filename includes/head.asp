@@ -1,5 +1,12 @@
 <!-- #include file="conn.asp" -->
+<!-- #include file="totp.asp" -->
+<!-- #include file="login_session.asp" -->
+<!-- #include file="recordar.asp" -->
 <% 
+' Sesión vencida pero el usuario eligió "mantener la sesión iniciada": se restaura
+if not session("log") then
+	if "" & Request.Cookies(REC_COOKIE) <> "" then Call REC_Restaurar(conn)
+end if
 versionNoCache = "0.0.9"
 
 

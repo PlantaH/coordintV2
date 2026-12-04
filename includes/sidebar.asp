@@ -1,17 +1,21 @@
-      <style>
-	  a:hover {
-		background-color: gold;
-	  </style>
-	  <!-- Left side column. contains the logo and sidebar -->
+      <!-- Left side column. contains the logo and sidebar -->
       <aside class="main-sidebar ">
-        <!-- sidebar: style can be found in sidebar.less -->
         <section class="sidebar">
 
-          <!-- Sidebar user panel -->
-          <div class="user-panel" style="background-color:red">
-          
-            <div class="info">
-              <p style="color:blue !important"></p>
+          <%
+          ciNombreUsr = Trim(Replace(Replace("" & session("Cliente_Nombre"), "<br>", " "), "  ", " "))
+          ciIniciales = ""
+          for each ciParte in Split(ciNombreUsr, " ")
+            if Len(ciParte) > 0 and Len(ciIniciales) < 2 then ciIniciales = ciIniciales & UCase(Left(ciParte, 1))
+          next
+          if ciIniciales = "" then ciIniciales = "U"
+          %>
+          <!-- Usuario -->
+          <div class="user-panel ci-user">
+            <div class="ci-user__avatar"><%=Server.HTMLEncode(ciIniciales)%></div>
+            <div class="ci-user__info">
+              <div class="ci-user__name"><%=Server.HTMLEncode(ciNombreUsr)%></div>
+              <div class="ci-user__mail"><%=Server.HTMLEncode("" & session("Cliente_Email"))%></div>
             </div>
           </div>
 
@@ -119,24 +123,24 @@
 						colorbackground = ""
 						colorItem = ""
 						if replace(lcase(Menu("Nombre"))," ","")="enviostn" then 
-							colorItem = "color:black !important; font-weight:bold"
+							colorItem = ""
 							colorLinea="color: #f39c12"
-							colorbackground="background-color: #fab03c;"
+							colorbackground="border-left:3px solid #f39c12;"
 						end if
 						if replace(lcase(Menu("Nombre"))," ","")="enviossantander" then 
-							colorItem = "color:black !important; font-weight:bold"
+							colorItem = ""
 							colorLinea="color: #f70000"
-							colorbackground="background-color: #f57f7f;"
+							colorbackground="border-left:3px solid #f70000;"
 						end if
 						if replace(lcase(Menu("Nombre"))," ","")="enviosnewpga" then 
-							colorItem = "color:black !important; font-weight:bold"
-							colorLinea="color: #001FE8"
-							colorbackground="background-color: #8996f0;"
+							colorItem = ""
+							colorLinea="color: #8b9bff"
+							colorbackground="border-left:3px solid #6b7cff;"
 						end if
 						if replace(lcase(Menu("Nombre"))," ","")="envioseventuales" then 
-							colorItem = "color:black !important; font-weight:bold"
+							colorItem = ""
 							colorLinea="color: #33D68B"
-							colorbackground="background-color: #92DEBB;"
+							colorbackground="border-left:3px solid #33D68B;"
 						end if
 						%>
 						<a href="#">

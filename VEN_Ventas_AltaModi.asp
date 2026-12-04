@@ -1,4 +1,4 @@
-<%
+﻿<%
 pageGroup = "Envios"
 pageName = "Guias"
 if  session("VEN_Modo") = 1 then pageName = "Guias"

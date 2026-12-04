@@ -267,7 +267,7 @@ if json_Post<>"" Then
 	response.status = 200
 	
 	json = rs("rJson")
-	tracking = "https://www.nhz.com.ar/si/"
+	tracking = "https://coordint.hql.com.ar/"
 	conn.close
 	Set conn = nothing
 	

@@ -1,0 +1,34 @@
+CoordInt - Cambios para pasar al servidor (30/11/2026)
+======================================================
+
+1) Base de datos (SQL Server, base CoordInt) - ejecutar en este orden:
+   SQL\2FA_Usuarios.sql      -> columnas del autenticador en usuarios
+   SQL\Recordar_Sesion.sql   -> tabla UsuariosRecordar (mantener sesion 7 dias)
+   Los dos se pueden ejecutar mas de una vez sin problema.
+
+2) Sitio web: copiar todo el contenido de esta carpeta (menos SQL y este LEEME)
+   sobre la raiz del sitio, reemplazando los archivos existentes.
+   No incluye nada de API, APICANCEL, APICANCELDEV, APIDEV ni APP.
+
+Archivos nuevos:
+   login_2fa_ajax.asp
+   includes\totp.asp, includes\login_session.asp, includes\recordar.asp
+   dist\css\coordint-login.css, dist\css\coordint-theme.css
+   plugins\login2fa.js, plugins\qrcode\qrcode.js, plugins\chartjs\chart.umd.min.js
+
+Archivos modificados:
+   login.asp, login_ajax.asp, logout.asp, principal.asp
+   includes\login.asp, includes\principalNuevo.asp, includes\sidebar.asp
+   includes\head.asp, includes\head_template_custome.asp
+   ASP\VEN_Ventas_AltaModi.asp (pantalla de detalle de guia)
+   rutas\asignacionrapida.asp (asignacion de guias)
+   rutas\VEN_RecepcionRapida.asp (recepcion de guias)
+
+3) Verificar que el reloj del servidor este sincronizado (NTP): los codigos
+   del autenticador cambian cada 30 segundos.
+
+4) Recomendado: borrar del servidor 'login_ajax - copia.asp' (permite entrar
+   sin el autenticador).
+
+Configuracion: en includes\totp.asp, TOTP_OBLIGATORIO = True obliga a todos
+a vincular el autenticador; con False solo lo pide a quien ya lo activo.

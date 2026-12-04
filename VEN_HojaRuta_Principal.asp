@@ -66,130 +66,77 @@ URL_BAJA = ""
         <script src="dist/js/app.min.js" type="text/javascript"></script>
 		
 		
-		<script src="plugins/pagination/listboxWithButtons.js" type="text/javascript"></script>
 		
         <!-- page script -->
-        <script type="text/javascript">		
-			
-            $(function () {			
-                $('#tablaDatos').dataTable({
-					scrollX: true,
-					 
-					
-					
-					 "sPaginationType": "listboxWithButtons",
-					 
-                    //Opcional, se usa para ocultar columna/s
-                    //En caso de usarse se deben pasar la cantidad total de columnas
-                    "columns": [
-                    { "visible": false},
-					{ "visible": false},
-                    { "visible": true , "orderable": false},
-					{ "visible": true , "orderable": false},
-				    { "visible": true , "orderable": false},
-					{ 
-                        "visible": true, "orderable": false, "targets": 0,
-                        render: function (o) { return '<i class="fa fa-list-alt table-item-permission" data-original-title="Ruta"></i>'; }
-                    },
-					{ 
-                        "visible": false, "orderable": false, "targets": 0,
-                        render: function (o) { return '<i class="fa fa-list-alt table-item-permission" data-original-title="Ruta"></i>'; }
-                    },
-                    { 
-                        "visible": false, "orderable": false, "targets": 0,
-                        render: function (o) { return '<i class="fa fa-files-o table-item-permission" data-original-title="Guias"></i>'; }
-                    },
-					{ 
-                        "visible": false, "orderable": false, "targets": 0,
-                        render: function (o) { return '<i class="fa fa-exchange table-item-permission" data-original-title="Traspasar"></i>'; }
-                    },
-					{ 
-                        "visible": false, "orderable": false, "targets": 0,
-                        render: function (o) { return '<i class="fa fa-barcode table-item-permission" data-original-title="Traspasar"></i>'; }
-                    },
-					{ 
-                        "visible": false, "orderable": false, "targets": 0,
-                        render: function (o) { return '<i class="fa fa-map-marker table-item-permission" data-original-title="Traspasar"></i>'; }
-                    }
-                    ],
-                    //
-					
-					"columnDefs": [
-					{ "width": "50%", "targets": 1 },
-					{ "width": "30%", "targets": 2 }   
-					],
-					
-                    "displayLength": 50,
-                    "lengthMenu": [[10, 20, 25, 50], [10, 20, 25, 50]],
-                    "responsive": true,
+        <script type="text/javascript">
+            $(function () {
+
+                function esc(t) {
+                    return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+                        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+                    });
+                }
+                var hoy = new Date(), ayer = new Date(Date.now() - 864e5);
+                function ddmmyyyy(d) { return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
+                var txtHoy = ddmmyyyy(hoy), txtAyer = ddmmyyyy(ayer);
+
+                var table = $('#tablaDatos').DataTable({
                     "processing": true,
                     "serverSide": true,
-                    "ajax": {
-                        url: "ASP/<%=URL_XHR%>", // json datasource
-                        //data: {action: 'getEMP2'},
-                        type: 'post'  // method  , by default get
+                    "autoWidth": false,
+                    "ordering": false,
+                    "displayLength": 50,
+                    "lengthMenu": [[10, 25, 50, 100], [10, 25, 50, 100]],
+                    "ajax": { url: "ASP/<%=URL_XHR%>", type: 'post' },
+                    "language": { "url": "<%=Application("SiteLang")%>" },
+                    "rowCallback": function (row, data) {
+                        $(row).toggleClass('is-hoy', data[3] === txtHoy);
                     },
-                    "language": {
-                        "url": "<%=Application("SiteLang")%>"
-                    }
-
+                    "columns": [
+                        { "visible": false },
+                        { "visible": false },
+                        { render: function (d) {
+                            var s = String(d || ''), p = s.indexOf(' - ');
+                            var leg = p > -1 ? s.slice(0, p) : '', nom = p > -1 ? s.slice(p + 3) : s;
+                            var w = nom.trim().split(/\s+/), ini = ((w[0] || '').charAt(0) + (w[1] || '').charAt(0)).toUpperCase();
+                            return '<div class="ci-hr-user"><span class="ci-avatar">' + esc(ini) + '</span><div><strong>' + esc(nom) + '</strong>' +
+                                (leg ? '<span>Legajo ' + esc(leg) + '</span>' : '') + '</div></div>';
+                        } },
+                        { render: function (d) {
+                            var tag = d === txtHoy ? '<span class="ci-hr-tag ci-hr-tag--hoy">Hoy</span>' : (d === txtAyer ? '<span class="ci-hr-tag">Ayer</span>' : '');
+                            return '<span class="ci-date-cell">' + esc(d) + '</span>' + tag;
+                        } },
+                        { render: function (d) {
+                            var n = parseInt(d, 10) || 0;
+                            return '<span class="ci-hr-cant"><strong>' + n + '</strong> ' + (n === 1 ? 'gu&iacute;a' : 'gu&iacute;as') + '</span>';
+                        } },
+                        { "className": "text-right", render: function () {
+                            return '<div class="ci-hr-actions">' +
+                                '<button type="button" class="ci-act ci-act--ver js-ver"><i class="fa fa-eye"></i> Ver gu&iacute;as</button>' +
+                                '<button type="button" class="ci-act ci-act--tras js-traspasar"><i class="fa fa-share"></i> Traspasar</button>' +
+                                '</div>';
+                        } },
+                        { "visible": false },
+                        { "visible": false },
+                        { "visible": false },
+                        { "visible": false },
+                        { "visible": false }
+                    ]
                 });
-				 
-            });
-			 
-			$(document).ready(function() {
-				// Setup - add a text input to each footer cell
-				$('#tablaDatos tfoot th').each( function () {
-					var title = $('#tablaDatos tfoot th').eq( $(this).index() ).text();
-					 $(this).html( '<input type="text" class="form-control" placeholder="'+title+'" />' );
-				} );
-			 
-				// DataTable
-				var table = $('#tablaDatos').DataTable();
-				 
-				// Apply the filter
-				$("#tablaDatos tfoot input").on( 'keyup change', function () {
-					table
-						.column( $(this).parent().index()+':visible' )
-						.search( this.value )
-						.draw();
-				} );				 
-							 
-		
-				$('#tablaDatos tbody').on('click', 'tr', function() {				
-					var data = table.row(this).data();					 					
-				} );
-				
-				$('#tablaDatos tbody').on('click', 'td', function () {					
-					var rowIdx = table.cell(this).index().row;				 
-					var data = table.row(rowIdx).data();		
 
-					var info = table.page.info();
-					var pageNmr = info.page;
-					
-					if (table.cell(this).index().columnVisible == 3)  { 
-						window.open("imprimirhoja/" + data[0] + "/" + data[1] + "/SB/")						 
-					}
-					if (table.cell(this).index().columnVisible == 4)  { 
-						window.open("imprimirhoja/" + data[0] + "/" + data[1] + "/CB/")						 
-					}
-					if (table.cell(this).index().columnVisible == 5)  { 
-						window.open("imprimirguias/" + data[0] + "/" + data[1] + "/")						 
-					}
-					if (table.cell(this).index().columnVisible == 6)  { 
-						window.open("traspasarhoja/" + data[0] + "/" + data[1] + "/")			 
-					}
-					if (table.cell(this).index().columnVisible == 7)  { 
-						window.open("imprimirbarras/" + data[0] + "/" + data[1] + "/")			 
-					}
-					if (table.cell(this).index().columnVisible == 8)  { 
-						window.open("maparuta/" + data[0] + "/" + data[1] + "/")			 
-					}
-				} );
-			} );
-			
-			
-			
+                function datos(el) { return table.row($(el).closest('tr')).data(); }
+
+                // Ver guías: hoja de ruta del mensajero (misma página que antes)
+                $('#tablaDatos tbody').on('click', '.js-ver', function () {
+                    var d = datos(this);
+                    if (d) window.open("imprimirhoja/" + d[0] + "/" + d[1] + "/SB/");
+                });
+                // Traspasar la hoja a otro mensajero (misma página que antes)
+                $('#tablaDatos tbody').on('click', '.js-traspasar', function () {
+                    var d = datos(this);
+                    if (d) window.open("traspasarhoja/" + d[0] + "/" + d[1] + "/");
+                });
+            });
         </script>
         <%''Fin personalizado JS de la página%>
 

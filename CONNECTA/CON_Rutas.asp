@@ -78,7 +78,7 @@ end if
 <div class="content-wrapper">
     <!-- Content Header (Page header) -->
     <section class="content-header">
-      <h1><img src="https://www.nhz.com.ar/si/upload/conectta.png" width="100px" > Asignar Recupero
+      <h1><img src="https://coordint.hql.com.ar/upload/conectta.png" width="100px" > Asignar Recupero
       <!--<small>advanced tables</small>--> 
     </h1>
     </section>
