@@ -17,11 +17,11 @@ On Error Resume Next
 set rs = conn.execute("select d.*, o.orden as ordenRecorrido from Lista_Envios_Ruta_Detalle d " & _
 	"left join HojaRutaOrden o on o.usuarioID = d.usuarioID and o.fecha = d.FechaFiltro and o.guia = d.guia " & _
 	"where d.usuarioID=" & usuarioID & " and d.FechaFiltro=" & fecha & " " & _
-	"order by case when o.orden is null then 1 else 0 end, o.orden, d.d_nombre")
+	"order by case when o.orden is null then 1 else 0 end, o.orden, d.id")
 if Err.Number <> 0 then
 	Err.Clear
 	ordenGuardado = false
-	set rs = conn.execute("select * from Lista_Envios_Ruta_Detalle where usuarioID=" & usuarioID & " and FechaFiltro=" & fecha & " order by d_nombre")
+	set rs = conn.execute("select * from Lista_Envios_Ruta_Detalle where usuarioID=" & usuarioID & " and FechaFiltro=" & fecha & " order by id")
 end if
 On Error Goto 0
 
