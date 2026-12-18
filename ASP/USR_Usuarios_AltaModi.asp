@@ -110,6 +110,12 @@ if request.ServerVariables("REQUEST_METHOD")="POST" and request.form("boton")="A
 		Cmd(25) = operaEventuales
 		
 		Cmd.execute,,adexecutenorecords
+
+		'--- Verificación en dos pasos: resetear autenticador ---
+		if request.form("reset2fa")="on" and isNumeric(ID) then
+			conn.execute "update usuarios set TotpSecret = NULL, TotpEnabled = 0, TotpLastStep = NULL where UsuarioID = " & CLng(ID) & _
+				"; if COL_LENGTH('dbo.usuarios','TotpActivado') is not null exec('update usuarios set TotpActivado = NULL where UsuarioID = " & CLng(ID) & "')", , 128
+		end if
 	end if
 		
 	'***************************************************************************************************
@@ -191,6 +197,31 @@ if ID<>"" then
 		operaEventuales = ""
 	end if
 	
+	
+	'--- Verificación en dos pasos: estado ---
+	tfaDisponible = false : tfaActivo = false : tfaDesde = ""
+	on error resume next
+	set rsT = conn.execute("select * from usuarios where UsuarioID = " & CLng(ID))
+	if err.number = 0 and not rsT.eof then
+		for each f in rsT.Fields
+			if LCase(f.Name) = "totpenabled" then tfaDisponible = true
+		next
+		if tfaDisponible then
+			if not IsNull(rsT("TotpEnabled")) then
+				if CBool(rsT("TotpEnabled")) and Len(Trim("" & rsT("TotpSecret"))) > 0 then tfaActivo = true
+			end if
+			if tfaActivo then
+				for each f in rsT.Fields
+					if LCase(f.Name) = "totpactivado" then
+						if not IsNull(f.Value) then tfaDesde = Right("0" & Day(f.Value), 2) & "/" & Right("0" & Month(f.Value), 2) & "/" & Year(f.Value)
+					end if
+				next
+			end if
+		end if
+	end if
+	set rsT = nothing
+	err.clear
+	on error goto 0
 	
 else	
 	Latitud = "-34.6098164"
@@ -336,6 +367,34 @@ end if
 							  <label>Habilitado</label>
 							  <input type="checkbox" class="flat-blue <%=Habilitado%>" id="Habilitado" name="Habilitado" <%=Habilitado%>>
 							</div>
+							
+							<%if ID<>"" and tfaDisponible then%>
+							<style>
+								.tfa { border-top: 1px solid #eef1f5; padding: 14px 0 6px; margin-top: 4px; }
+								.tfa__titulo { display: block; font-weight: 600; color: #6b7280; margin-bottom: 8px; }
+								.tfa__fila { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+								.tfa__estado { display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px; border-radius: 999px; font-weight: 600; font-size: 13px; }
+								.tfa__estado:before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+								.tfa__estado.is-on { background: #e7f6ee; color: #15803d; }
+								.tfa__estado.is-off { background: #f1f3f6; color: #6b7280; }
+								.tfa__reset { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-weight: normal; color: #374151; cursor: pointer; }
+							</style>
+							<div class="tfa">
+								<span class="tfa__titulo">Verificaci&oacute;n en dos pasos</span>
+								<div class="tfa__fila">
+									<%if tfaActivo then%>
+										<span class="tfa__estado is-on"><%if tfaDesde<>"" then%>Activa desde el <%=tfaDesde%><%else%>Activa<%end if%></span>
+										<label class="tfa__reset">
+											<input type="checkbox" class="flat-blue" name="reset2fa" id="reset2fa">
+											Resetear autenticador (el usuario escanear&aacute; un c&oacute;digo QR nuevo en el pr&oacute;ximo ingreso)
+										</label>
+									<%else%>
+										<span class="tfa__estado is-off">Sin configurar</span>
+										<span class="text-muted">En el pr&oacute;ximo ingreso se le pedir&aacute; vincular su autenticador.</span>
+									<%end if%>
+								</div>
+							</div>
+							<%end if%>
 							
 							<div class="box-footer">
 								<button type="submit" class="btn btn-primary">Guardar</button>

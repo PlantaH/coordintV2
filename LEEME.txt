@@ -1,34 +1,37 @@
-CoordInt - Cambios para pasar al servidor (30/11/2026)
-======================================================
+CoordInt - Modulo WhatsApp (modo simulacion)
+============================================
 
-1) Base de datos (SQL Server, base CoordInt) - ejecutar en este orden:
-   SQL\2FA_Usuarios.sql      -> columnas del autenticador en usuarios
-   SQL\Recordar_Sesion.sql   -> tabla UsuariosRecordar (mantener sesion 7 dias)
-   Los dos se pueden ejecutar mas de una vez sin problema.
+1) Base de datos
+   Ejecutar SQL/WhatsApp_Menu_Permisos.sql (se puede correr mas de una vez).
+   Crea el menu "WhatsApp" con la pagina "Mensajes" (URL whatsapp/) y da
+   permiso completo a quienes hoy tienen acceso a Usuarios -> ABMUsuarios.
+   Al resto se le da desde Usuarios -> Permisos, como cualquier pagina.
+   (El SQL no va al servidor web.)
 
-2) Sitio web: copiar todo el contenido de esta carpeta (menos SQL y este LEEME)
-   sobre la raiz del sitio, reemplazando los archivos existentes.
-   No incluye nada de API, APICANCEL, APICANCELDEV, APIDEV ni APP.
+2) Archivos (respetando las carpetas)
+   WSP_Mensajes_Principal.asp       pagina
+   WSP_Mensajes_XHR.asp             servicio JSON (simulacion)
+   ASP/WSP_Mensajes_Principal.asp   contenido de la pagina
+   includes/whatsapp_sim.asp        logica de la simulacion
+   dist/css/coordint-whatsapp.css   estilos
+   js/coordint-whatsapp.js          pantalla
 
-Archivos nuevos:
-   login_2fa_ajax.asp
-   includes\totp.asp, includes\login_session.asp, includes\recordar.asp
-   dist\css\coordint-login.css, dist\css\coordint-theme.css
-   plugins\login2fa.js, plugins\qrcode\qrcode.js, plugins\chartjs\chart.umd.min.js
+3) web.config
+   El incluido es el actual con UNA regla agregada (antes de "posiciones/").
+   Si el del servidor es distinto, en vez de reemplazarlo agregar solo esto:
 
-Archivos modificados:
-   login.asp, login_ajax.asp, logout.asp, principal.asp
-   includes\login.asp, includes\principalNuevo.asp, includes\sidebar.asp
-   includes\head.asp, includes\head_template_custome.asp
-   ASP\VEN_Ventas_AltaModi.asp (pantalla de detalle de guia)
-   rutas\asignacionrapida.asp (asignacion de guias)
-   rutas\VEN_RecepcionRapida.asp (recepcion de guias)
+	<rule name="whatsapp/" stopProcessing="false">
+		<match url="^whatsapp/" />
+		<action type="Rewrite" url="wsp_mensajes_principal.asp" appendQueryString="false" logRewrittenUrl="false" />
+	</rule>
 
-3) Verificar que el reloj del servidor este sincronizado (NTP): los codigos
-   del autenticador cambian cada 30 segundos.
+Permisos
+   Consulta            ver las conversaciones
+   Alta o Modificacion enviar mensajes y crear conversaciones
 
-4) Recomendado: borrar del servidor 'login_ajax - copia.asp' (permite entrar
-   sin el autenticador).
-
-Configuracion: en includes\totp.asp, TOTP_OBLIGATORIO = True obliga a todos
-a vincular el autenticador; con False solo lo pide a quien ya lo activo.
+Simulacion
+   Los datos viven en la sesion del usuario (no se graban en la base).
+   Cada mensaje enviado recibe una respuesta al azar a los 2-4 segundos y,
+   cada ~25 segundos, puede llegar un mensaje de otro contacto.
+   Para la API real se reemplazan includes/whatsapp_sim.asp y
+   WSP_Mensajes_XHR.asp; la pantalla no cambia.

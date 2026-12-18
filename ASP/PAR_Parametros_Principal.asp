@@ -17,13 +17,13 @@
 		
 	if request.ServerVariables("REQUEST_METHOD")="POST" and request.form("QueCarga")="Datos"  then	
 		
-		conn.execute("update Parametros set valor='" & request("CABA_C") & "' where campo = 'CABA_C'")
-		conn.execute("update Parametros set valor='" & request("CABA_M") & "' where campo = 'CABA_M'")
-		conn.execute("update Parametros set valor='" & request("CABA_G") & "' where campo = 'CABA_G'")
+		'conn.execute("update Parametros set valor='" & request("CABA_C") & "' where campo = 'CABA_C'")
+		'conn.execute("update Parametros set valor='" & request("CABA_M") & "' where campo = 'CABA_M'")
+		'conn.execute("update Parametros set valor='" & request("CABA_G") & "' where campo = 'CABA_G'")
 		
-		conn.execute("update Parametros set valor='" & request("GBA_C") & "' where campo = 'GBA_C'")
-		conn.execute("update Parametros set valor='" & request("GBA_M") & "' where campo = 'GBA_M'")
-		conn.execute("update Parametros set valor='" & request("GBA_G") & "' where campo = 'GBA_G'")
+		'conn.execute("update Parametros set valor='" & request("GBA_C") & "' where campo = 'GBA_C'")
+		'conn.execute("update Parametros set valor='" & request("GBA_M") & "' where campo = 'GBA_M'")
+		'conn.execute("update Parametros set valor='" & request("GBA_G") & "' where campo = 'GBA_G'")
 		
 		'conn.execute("update Parametros set valor='" & request("SUR_C") & "' where campo = 'SUR_C'")
 		'conn.execute("update Parametros set valor='" & request("SUR_M") & "' where campo = 'SUR_M'")
@@ -37,15 +37,24 @@
 		'conn.execute("update Parametros set valor='" & request("OESTE_M") & "' where campo = 'OESTE_M'")
 		'conn.execute("update Parametros set valor='" & request("OESTE_G") & "' where campo = 'OESTE_G'")
 		
-		conn.execute("update Parametros set valor='" & request("AVISONUEVO") & "' where campo = 'AVISONUEVO'")
+		'conn.execute("update Parametros set valor='" & request("AVISONUEVO") & "' where campo = 'AVISONUEVO'")
 		
-		conn.execute("update Parametros set valor='" & request("LAPLATA_C") & "' where campo = 'LAPLATA_C'")
-		conn.execute("update Parametros set valor='" & request("LAPLATA_M") & "' where campo = 'LAPLATA_M'")
-		conn.execute("update Parametros set valor='" & request("LAPLATA_G") & "' where campo = 'LAPLATA_G'")
+		'conn.execute("update Parametros set valor='" & request("LAPLATA_C") & "' where campo = 'LAPLATA_C'")
+		'conn.execute("update Parametros set valor='" & request("LAPLATA_M") & "' where campo = 'LAPLATA_M'")
+		'conn.execute("update Parametros set valor='" & request("LAPLATA_G") & "' where campo = 'LAPLATA_G'")
 		
-		conn.execute("update Parametros set valor='" & request("GRANLAPLATA_C") & "' where campo = 'GRANLAPLATA_C'")
-		conn.execute("update Parametros set valor='" & request("GRANLAPLATA_M") & "' where campo = 'GRANLAPLATA_M'")
-		conn.execute("update Parametros set valor='" & request("GRANLAPLATA_G") & "' where campo = 'GRANLAPLATA_G'")
+		'conn.execute("update Parametros set valor='" & request("GRANLAPLATA_C") & "' where campo = 'GRANLAPLATA_C'")
+		'conn.execute("update Parametros set valor='" & request("GRANLAPLATA_M") & "' where campo = 'GRANLAPLATA_M'")
+		'conn.execute("update Parametros set valor='" & request("GRANLAPLATA_G") & "' where campo = 'GRANLAPLATA_G'")
+		
+		'Horario de corte de asignacion (HH:MM). Solo se guarda si el formato es valido.
+		HORA_CORTE_POST = trim(request("HORA_CORTE_ASIGNACION"))
+		if len(HORA_CORTE_POST) = 4 and mid(HORA_CORTE_POST,2,1) = ":" then HORA_CORTE_POST = "0" & HORA_CORTE_POST
+		if len(HORA_CORTE_POST) = 5 and mid(HORA_CORTE_POST,3,1) = ":" and isnumeric(left(HORA_CORTE_POST,2)) and isnumeric(right(HORA_CORTE_POST,2)) then
+			if cint(left(HORA_CORTE_POST,2)) <= 23 and cint(right(HORA_CORTE_POST,2)) <= 59 then
+				conn.execute("if exists (select 1 from Parametros where campo = 'HORA_CORTE_ASIGNACION') update Parametros set valor='" & HORA_CORTE_POST & "' where campo = 'HORA_CORTE_ASIGNACION' else insert into Parametros (campo, valor) values ('HORA_CORTE_ASIGNACION', '" & HORA_CORTE_POST & "')")
+			end if
+		end if
 		
 	end if
 	
@@ -102,6 +111,14 @@
 	Set rs = conn.execute("select * from parametros where campo = 'GRANLAPLATA_G'")
 	GRANLAPLATA_G		  = rs("valor")
 	
+	HORA_CORTE_ASIGNACION = "15:00"
+	Set rs = conn.execute("select * from parametros where campo = 'HORA_CORTE_ASIGNACION'")
+	if not rs.EOF then
+		if trim(rs("valor") & "") <> "" then HORA_CORTE_ASIGNACION = trim(rs("valor"))
+	end if
+	if instr(HORA_CORTE_ASIGNACION, ":") = 0 then HORA_CORTE_ASIGNACION = HORA_CORTE_ASIGNACION & ":00"
+	if len(HORA_CORTE_ASIGNACION) = 4 then HORA_CORTE_ASIGNACION = "0" & HORA_CORTE_ASIGNACION
+	
 	 
 	%>
 	
@@ -121,6 +138,7 @@
 				<div class="box-body body-form">
 				  <form role="form"  method="post" id="formDatos">
 					<input type="hidden" name="QueCarga" value="Datos">
+					<!-- Ocultos: solo se edita el horario de corte
 					<div class="row">									
 						<div class="col-xs-12 col-sm-4">
 							<label for="">CABA Chico:</label>
@@ -190,6 +208,7 @@
 							<input type="text" class="form-control" name="GRANLAPLATA_G" id="GRANLAPLATA_G" value="<%=GRANLAPLATA_G%>" placeholder="Ingrese el valor" required data-bv-notempty-message="Campo requerido"/>
 						</div>						 
 					</div>
+					-->
 					<!--
 					<div class="row">									
 						<div class="col-xs-12 col-sm-4">
@@ -247,11 +266,19 @@
 					-->
 					
 					<div class="row">									
+						<!--
 						<div class="col-xs-12 col-sm-4">
 							<label for="">Aviso nueva solicitud:</label>
 							<span class="fa fa-truck"></span>
 							<input type="text" class="form-control" name="AVISONUEVO" id="AVISONUEVO" value="<%=AVISONUEVO%>" placeholder="Ingrese el valor" required data-bv-notempty-message="Campo requerido"/>
-						</div>					 
+						</div>
+						-->					 
+						<div class="col-xs-12 col-sm-4">
+							<label for="HORA_CORTE_ASIGNACION">Horario de corte asignaci&oacute;n:</label>
+							<span class="fa fa-clock-o"></span>
+							<input type="time" class="form-control" name="HORA_CORTE_ASIGNACION" id="HORA_CORTE_ASIGNACION" value="<%=HORA_CORTE_ASIGNACION%>" placeholder="HH:MM" required data-bv-notempty-message="Campo requerido"/>
+							<small class="text-muted">Asignaciones despu&eacute;s de esta hora pasan al pr&oacute;ximo d&iacute;a h&aacute;bil.</small>
+						</div>
 					</div>	
 					
 					

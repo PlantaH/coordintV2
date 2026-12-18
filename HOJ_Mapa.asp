@@ -112,6 +112,13 @@ fechaTxt = Right(fecha, 2) & "/" & Mid(fecha, 5, 2) & "/" & Left(fecha, 4)
 		.fix__btns button { height: 30px; padding: 0 12px; border-radius: 7px; font: 600 12px Inter, Arial, sans-serif; cursor: pointer; border: 1px solid #d7dde6; background: #fff; color: #334155; }
 		.fix__btns .fix__ok { background: #13233a; border-color: #13233a; color: #fff; }
 		.fix__btns .fix__ok[disabled] { opacity: .6; }
+		.side__hint { margin-top: 10px; font-size: 12px; color: #cbd5e1; }
+		.side__estado { font-size: 12px; font-weight: 600; min-height: 16px; margin-top: 4px; }
+		.side__estado.ok { color: #6ee7b7; }
+		.side__estado.err { color: #fca5a5; }
+		.drag { flex: 0 0 14px; margin: 4px -4px 0 -4px; color: #94a3b8; font-size: 13px; letter-spacing: -3px; cursor: grab; user-select: none; line-height: 1; }
+		.drag:hover { color: #13233a; }
+		.item.is-ghost { background: #fde68a !important; opacity: .7; }
 		.side__foot { padding: 10px 14px; border-top: 1px solid #e5e9f0; font-size: 12px; color: #64748b; display: grid; gap: 4px; }
 		.leg { display: inline-flex; align-items: center; gap: 6px; }
 		.leg i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
@@ -137,6 +144,8 @@ fechaTxt = Right(fecha, 2) & "/" & Mid(fecha, 5, 2) & "/" & Left(fecha, 4)
 			<h1><%=Server.HTMLEncode(entrega)%></h1>
 			<p id="resumen"><%=n%> gu&iacute;as</p>
 			<button class="btn-print" onclick="window.print()">Imprimir mapa</button>
+			<div class="side__hint">Arrastr&aacute; <b>&#8942;&#8942;</b> para cambiar el orden de recorrido.</div>
+			<div class="side__estado" id="estado-orden"></div>
 		</div>
 		<div class="side__list" id="lista"></div>
 		<div class="side__foot">
@@ -150,23 +159,30 @@ fechaTxt = Right(fecha, 2) & "/" & Mid(fecha, 5, 2) & "/" & Left(fecha, 4)
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
 <script>
 (function () {
 	var puntos = [<%=puntos%>];
-	var URL_GUARDAR = '<%=Application("Dominio")%>HOJ_Direccion_Guardar.asp';
+	var DOMINIO = '<%=Application("Dominio")%>';
+	var URL_GUARDAR = DOMINIO + 'HOJ_Direccion_Guardar.asp';
+	var URL_ORDEN = DOMINIO + 'HOJ_Orden_Guardar.asp';
+	var USUARIO = '<%=usuarioID%>', FECHA = '<%=fecha%>';
+
 	var map = L.map('map', { zoomControl: true }).setView([-34.61, -58.44], 11);
 	L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 		maxZoom: 19, attribution: '&copy; OpenStreetMap'
 	}).addTo(map);
 
-	var lista = document.getElementById('lista'), linea = null, sel = null;
-	var cola = [], buscandoAhora = false;
+	var lista = document.getElementById('lista'), estadoOrden = document.getElementById('estado-orden');
+	var linea = null, sel = null;          // sel = punto seleccionado (objeto)
+	var cola = [], buscandoAhora = false;  // cola de puntos (objetos) a ubicar
 
 	function esc(t) {
 		return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
 			return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
 		});
 	}
+	function idx(p) { return puntos.indexOf(p); }
 	function num(v) { var x = parseFloat(String(v || '').replace(',', '.')); return isNaN(x) ? null : x; }
 	function valida(lat, lng) { return lat !== null && lng !== null && Math.abs(lat) > 1 && Math.abs(lng) > 1; }
 	function clase(p) {
@@ -176,10 +192,10 @@ fechaTxt = Right(fecha, 2) & "/" & Mid(fecha, 5, 2) & "/" & Left(fecha, 4)
 	}
 	function editable(p) { return p.id && !p.buscando && (!p.marker || p.prec === 'cp'); }
 
-	function icono(p, seleccionado) {
+	function icono(p) {
 		return L.divIcon({
 			className: '', iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -28],
-			html: '<div class="pin ' + clase(p) + (seleccionado ? ' is-sel' : '') + '"><span>' + p.n + '</span></div>'
+			html: '<div class="pin ' + clase(p) + (sel === p ? ' is-sel' : '') + '"><span>' + p.n + '</span></div>'
 		});
 	}
 
@@ -191,8 +207,11 @@ fechaTxt = Right(fecha, 2) & "/" & Mid(fecha, 5, 2) & "/" & Left(fecha, 4)
 	}
 
 	// ---------- lista ----------
-	function htmlItem(p, i) {
-		var h = '<div class="item ' + clase(p) + (sel === i ? ' is-sel' : '') + '" data-i="' + i + '"><div class="num">' + p.n + '</div><div class="item__body"><strong>' + esc(p.nombre) +
+	function htmlItem(p) {
+		var i = idx(p);
+		var h = '<div class="item ' + clase(p) + (sel === p ? ' is-sel' : '') + '" data-i="' + i + '">' +
+			'<span class="drag" title="Arrastrar para cambiar el orden">&#8942;&#8942;</span>' +
+			'<div class="num">' + p.n + '</div><div class="item__body"><strong>' + esc(p.nombre) +
 			'</strong><span>' + esc(p.calle || p.dir) + (p.barrioG || p.barrio ? ' (' + esc(p.barrioG || p.barrio) + ')' : '') + '</span>';
 		if (p.buscando) h += '<em>Buscando ubicaci&oacute;n&hellip;</em>';
 		else if (p.prec === 'cp') h += '<em class="is-cp">Zona por CP ' + esc(p.cp) + '</em>';
@@ -215,34 +234,32 @@ fechaTxt = Right(fecha, 2) & "/" & Mid(fecha, 5, 2) & "/" & Left(fecha, 4)
 
 	function dibujarLista() {
 		var h = '';
-		puntos.forEach(function (p, i) { h += htmlItem(p, i); });
+		puntos.forEach(function (p) { h += htmlItem(p); });
 		lista.innerHTML = h;
 	}
-	function actualizarItem(i) {
-		var viejo = lista.querySelector('.item[data-i="' + i + '"]');
+	function actualizarItem(p) {
+		var viejo = lista.querySelector('.item[data-i="' + idx(p) + '"]');
 		if (!viejo) return;
 		var tmp = document.createElement('div');
-		tmp.innerHTML = htmlItem(puntos[i], i);
+		tmp.innerHTML = htmlItem(p);
 		lista.replaceChild(tmp.firstChild, viejo);
 	}
 
-	function seleccionar(i) {
-		var p = puntos[i];
+	function seleccionar(p) {
 		if (!p || !p.marker) return;
 		var ant = sel;
-		if (ant !== null && puntos[ant].marker) puntos[ant].marker.setIcon(icono(puntos[ant], false));
-		sel = i;
-		p.marker.setIcon(icono(p, true));
+		sel = p;
+		if (ant && ant.marker) { ant.marker.setIcon(icono(ant)); actualizarItem(ant); }
+		p.marker.setIcon(icono(p));
 		map.setView(p.marker.getLatLng(), Math.max(map.getZoom(), 16));
 		p.marker.openPopup();
-		if (ant !== null) actualizarItem(ant);
-		actualizarItem(i);
+		actualizarItem(p);
 	}
 
-	function ponerMarcador(p, i) {
+	function ponerMarcador(p) {
 		if (p.marker) map.removeLayer(p.marker);
-		p.marker = L.marker([p.la, p.lo], { icon: icono(p, sel === i) }).addTo(map).bindPopup(popup(p));
-		p.marker.on('click', function () { seleccionar(i); });
+		p.marker = L.marker([p.la, p.lo], { icon: icono(p) }).addTo(map).bindPopup(popup(p));
+		p.marker.on('click', function () { seleccionar(p); });
 	}
 
 	function trazar(ajustar) {
@@ -256,20 +273,64 @@ fechaTxt = Right(fecha, 2) & "/" & Mid(fecha, 5, 2) & "/" & Left(fecha, 4)
 			(sinUb ? ' \u00b7 ' + sinUb + ' sin ubicaci\u00f3n' : '') + (porCp ? ' \u00b7 ' + porCp + ' por CP' : '');
 	}
 
+	// ---------- cambiar el orden arrastrando ----------
+	function msgOrden(t, cls) { if (estadoOrden) { estadoOrden.textContent = t; estadoOrden.className = 'side__estado ' + (cls || ''); } }
+
+	function guardarOrden() {
+		var guias = puntos.map(function (p) { return p.guia; });
+		msgOrden('Guardando orden\u2026');
+		var body = 'usuarioID=' + encodeURIComponent(USUARIO) + '&fecha=' + encodeURIComponent(FECHA) + '&guias=' + encodeURIComponent(guias.join('\n'));
+		fetch(URL_ORDEN, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body })
+			.then(function (r) { if (!r.ok) throw ('error ' + r.status); return r.text(); })
+			.then(function (t) {
+				if (t.trim() !== 'ok') throw ('respuesta: ' + t.trim().slice(0, 40));
+				msgOrden('\u2713 Orden guardado', 'ok');
+				// la hoja de ruta que abri\u00f3 este mapa se actualiza con el nuevo orden
+				try { if (window.opener && !window.opener.closed && /imprimirhoja|ImprimirHoja/i.test(window.opener.location.href)) window.opener.location.reload(); } catch (e) {}
+			})
+			.catch(function (err) { msgOrden('No se pudo guardar el orden (' + err + ')', 'err'); });
+	}
+
+	function aplicarOrden(desde, hasta) {
+		var p = puntos.splice(desde, 1)[0];
+		puntos.splice(hasta, 0, p);
+		puntos.forEach(function (x, k) {
+			x.n = k + 1;
+			if (x.marker) { x.marker.setIcon(icono(x)); x.marker.setPopupContent(popup(x)); }
+		});
+		dibujarLista();
+		trazar(false);
+		guardarOrden();
+	}
+
+	if (window.Sortable) {
+		Sortable.create(lista, {
+			animation: 150,
+			handle: '.drag',
+			ghostClass: 'is-ghost',
+			filter: '.fix, .fix__open',
+			preventOnFilter: false,
+			onEnd: function (e) {
+				if (e.oldIndex === e.newIndex) return;
+				aplicarOrden(e.oldIndex, e.newIndex);
+			}
+		});
+	}
+
 	// ---------- clics en la lista ----------
 	lista.addEventListener('click', function (e) {
 		var it = e.target.closest('.item');
-		if (!it) return;
-		var i = parseInt(it.getAttribute('data-i'), 10), p = puntos[i];
-		if (e.target.closest('.fix__open')) { p.editando = true; p.aviso = ''; actualizarItem(i); var f = lista.querySelector('.fix[data-i="' + i + '"] input'); if (f) f.focus(); return; }
-		if (e.target.closest('.fix__cancel')) { p.editando = false; actualizarItem(i); return; }
+		if (!it || e.target.closest('.drag')) return;
+		var p = puntos[parseInt(it.getAttribute('data-i'), 10)];
+		if (e.target.closest('.fix__open')) { p.editando = true; p.aviso = ''; actualizarItem(p); var f = lista.querySelector('.fix[data-i="' + idx(p) + '"] input'); if (f) f.focus(); return; }
+		if (e.target.closest('.fix__cancel')) { p.editando = false; actualizarItem(p); return; }
 		if (e.target.closest('.fix')) return;
-		seleccionar(i);
+		seleccionar(p);
 	});
 
 	lista.addEventListener('submit', function (e) {
 		e.preventDefault();
-		var f = e.target, i = parseInt(f.getAttribute('data-i'), 10), p = puntos[i];
+		var f = e.target, p = puntos[parseInt(f.getAttribute('data-i'), 10)];
 		var datos = {
 			direccion: f.direccion.value.trim(), barrio: f.barrio.value.trim(),
 			ciudad: f.ciudad.value.trim(), cp: f.cp.value.trim()
@@ -290,9 +351,9 @@ fechaTxt = Right(fecha, 2) & "/" & Mid(fecha, 5, 2) & "/" & Left(fecha, 4)
 				p.editando = false; p.corregida = true; p.aviso = '';
 				if (p.marker) { map.removeLayer(p.marker); p.marker = null; }
 				p.prec = null; p.aprox = false; p.buscando = true;
-				actualizarItem(i);
+				actualizarItem(p);
 				trazar(false);
-				cola.unshift(i);       // se busca antes que las dem\u00e1s
+				cola.unshift(p);       // se busca antes que las dem\u00e1s
 				arrancar();
 			})
 			.catch(function (err) {
@@ -343,51 +404,51 @@ fechaTxt = Right(fecha, 2) & "/" & Mid(fecha, 5, 2) & "/" & Left(fecha, 4)
 			.catch(function () { return false; });
 	}
 
-	function terminar(i, p, encontrado) {
+	function terminar(p, encontrado) {
 		p.buscando = false;
 		if (p.corregida) {
 			p.avisoOk = encontrado && p.prec !== 'cp';
 			p.aviso = !encontrado ? 'Direcci\u00f3n guardada, pero no se encontr\u00f3 en el mapa' :
 				(p.prec === 'cp' ? 'Direcci\u00f3n guardada; sigue ubicada s\u00f3lo por CP' : '\u2713 Direcci\u00f3n guardada y ubicada');
 			if (p.avisoOk) {
-				guardarCoordenadas(p).then(function (ok) { if (ok) { p.aviso = '\u2713 Direcci\u00f3n y ubicaci\u00f3n guardadas'; actualizarItem(i); } });
+				guardarCoordenadas(p).then(function (ok) { if (ok) { p.aviso = '\u2713 Direcci\u00f3n y ubicaci\u00f3n guardadas'; actualizarItem(p); } });
 			}
 			p.corregida = false;
-			if (encontrado) setTimeout(function () { seleccionar(i); }, 50);
+			if (encontrado) setTimeout(function () { seleccionar(p); }, 50);
 		}
-		actualizarItem(i);
+		actualizarItem(p);
 		trazar(!cola.length && !buscandoAhora);
 		setTimeout(function () { buscandoAhora = false; arrancar(); }, 1100);
 	}
 
-	function intentar(i, p, l, k) {
-		if (k >= l.length) { terminar(i, p, false); return; }
+	function intentar(p, l, k) {
+		if (k >= l.length) { terminar(p, false); return; }
 		fetch(l[k].url)
 			.then(function (r) { return r.json(); })
 			.then(function (d) {
 				if (d && d.length) {
 					p.la = parseFloat(d[0].lat); p.lo = parseFloat(d[0].lon); p.aprox = true; p.prec = l[k].prec;
-					ponerMarcador(p, i);
-					terminar(i, p, true);
+					ponerMarcador(p);
+					terminar(p, true);
 				} else {
-					setTimeout(function () { intentar(i, p, l, k + 1); }, 1100);
+					setTimeout(function () { intentar(p, l, k + 1); }, 1100);
 				}
 			})
-			.catch(function () { setTimeout(function () { intentar(i, p, l, k + 1); }, 1100); });
+			.catch(function () { setTimeout(function () { intentar(p, l, k + 1); }, 1100); });
 	}
 
 	function arrancar() {
 		if (buscandoAhora || !cola.length) return;
 		buscandoAhora = true;
-		var i = cola.shift();
-		intentar(i, puntos[i], pasos(puntos[i]), 0);
+		var p = cola.shift();
+		intentar(p, pasos(p), 0);
 	}
 
 	// 1) puntos con coordenadas cargadas; 2) el resto a la cola de b\u00fasqueda
-	puntos.forEach(function (p, i) {
+	puntos.forEach(function (p) {
 		p.la = num(p.lat); p.lo = num(p.lng);
-		if (valida(p.la, p.lo)) ponerMarcador(p, i);
-		else if (p.buscar || p.dir || p.calle || p.cp) { p.buscando = true; cola.push(i); }
+		if (valida(p.la, p.lo)) ponerMarcador(p);
+		else if (p.buscar || p.dir || p.calle || p.cp) { p.buscando = true; cola.push(p); }
 	});
 	dibujarLista();
 	trazar(true);

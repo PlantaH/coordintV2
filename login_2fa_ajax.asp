@@ -115,6 +115,9 @@ Select Case Request.Form("accion")
 			Cmd.Execute , , 128
 		end if
 		Set Cmd = Nothing
+		if not usuarioActivo and TOTP_CampoExiste(rs, "TotpActivado") then
+			conn.execute "update usuarios set TotpActivado = getdate() where UsuarioID = " & CLng(uid), , 128
+		end if
 
 		lat = session("2FA_LAT")
 		lon = session("2FA_LON")
