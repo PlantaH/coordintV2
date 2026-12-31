@@ -1,6 +1,6 @@
 <%
 pageName = "HojasdeRuta"
-pageGroup = "Reportes TN"
+pageGroup = "Reportes"
 %>
 <!DOCTYPE html>
 <html lang="es">
@@ -9,6 +9,17 @@ pageGroup = "Reportes TN"
         
 		<%''Común al sitema%>
         <!-- #include file="includes/head.asp" -->
+<%
+' El menu marca la opcion comparando nombres exactos: se toman de la base,
+' asi sigue marcada aunque se renombre el menu (antes era "Reportes TN")
+set rsMenu = conn.execute("select top 1 me.nombre as menuNombre, pa.Nombre as paginaNombre from paginas pa inner join menu me on me.menuID=pa.menuID where me.borrado=0 and me.nombre like 'Reportes%' and replace(pa.Nombre,' ','')='HojasdeRuta' order by me.orden")
+if not rsMenu.eof then
+	pageGroup = rsMenu("menuNombre").Value
+	pageName = replace(rsMenu("paginaNombre").Value, " ", "")
+end if
+rsMenu.close
+set rsMenu = nothing
+%>
 
         <%''Inicia personalizado CSS de la página%>
         <!-- DATA TABLES -->

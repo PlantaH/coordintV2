@@ -3,8 +3,8 @@ backURL = Application("Dominio")  & "enviosgeneral/"
 ID = request("ID")
 pN = request("pN") 
 
-if session("VEN_Modo") = "100" then backURL = Application("Dominio")  & "enviosnaranja/100/"
-if session("VEN_Modo") = "200" then backURL = Application("Dominio")  & "enviosnaranja/200/"
+'if session("VEN_Modo") = "100" then backURL = Application("Dominio")  & "enviosnaranja/100/"
+'if session("VEN_Modo") = "200" then backURL = Application("Dominio")  & "enviosnaranja/200/"
 
 session("VentaID_Work") = ID
 
